@@ -18,20 +18,6 @@ services:
       timeout: 5s
       retries: 5
 
-  redis:
-    image: redis:7
-    container_name: astro-redis
-    restart: unless-stopped
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis_data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
   backend:
     build:
       context: ./backend
@@ -44,25 +30,24 @@ services:
       - POSTGRES_USER=${POSTGRES_USER:-astro}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-astro_secret}
       - POSTGRES_DB=${POSTGRES_DB:-astro_db}
-      - REDIS_URL=${REDIS_URL:-redis://redis:6379}
+      - REDIS_URL=${REDIS_URL:-}
       - JWT_SECRET=${JWT_SECRET:-404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
       - JWT_ACCESS_MINUTES=${JWT_ACCESS_MINUTES:-60}
       - JWT_REFRESH_DAYS=${JWT_REFRESH_DAYS:-30}
       - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:5173,http://localhost:3000}
-      - LLM_PROVIDER=${LLM_PROVIDER:-openai}
-      - LLM_API_KEY=${LLM_API_KEY:-dummy-key}
-      - LLM_MODEL_MAIN=${LLM_MODEL_MAIN:-gpt-4o}
-      - LLM_MODEL_FAST=${LLM_MODEL_FAST:-gpt-4o-mini}
-      - EMBEDDING_MODEL=${EMBEDDING_MODEL:-text-embedding-3-small}
-      - GEOCODING_API_KEY=${GEOCODING_API_KEY:-dummy-key}
-      - PAYMENT_GATEWAY_KEY=${PAYMENT_GATEWAY_KEY:-dummy-key}
+      - LLM_PROVIDER=${LLM_PROVIDER:-ollama}
+      - LLM_API_KEY=${LLM_API_KEY:-}
+      - LLM_MODEL_MAIN=${LLM_MODEL_MAIN:-llama3:8b}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      - EMBEDDING_MODEL=${EMBEDDING_MODEL:-sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2}
+      - EMBEDDING_DIM=${EMBEDDING_DIM:-384}
+      - RERANKER_ENABLED=${RERANKER_ENABLED:-false}
+      - NOTIFY_PROVIDER=${NOTIFY_PROVIDER:-none}
       - VITE_API_BASE_URL=${VITE_API_BASE_URL:-http://localhost:8000/api/v1}
     ports:
       - "8000:8000"
     depends_on:
       postgres:
-        condition: service_healthy
-      redis:
         condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "python -c 'import urllib.request; urllib.request.urlopen(\"http://localhost:8000/api/v1/health\")'"]
@@ -83,6 +68,35 @@ services:
     depends_on:
       - backend
 
+  # Optional profiles: start with `docker compose --profile redis up` or `docker compose --profile ollama up`
+  redis:
+    image: redis:7
+    container_name: astro-redis
+    restart: unless-stopped
+    profiles:
+      - redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  ollama:
+    image: ollama/ollama
+    container_name: astro-ollama
+    restart: unless-stopped
+    profiles:
+      - ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
 volumes:
   postgres_data:
   redis_data:
+  ollama_data:

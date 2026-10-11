@@ -1,0 +1,10 @@
+GNU AFFERO GENERAL PUBLIC LICENSE
+Version 3, 29 November 2007
+
+Copyright (C) 2026 Astro Platform Contributors
+
+This project is licensed under the GNU Affero General Public License (AGPL-3.0) while on free resources and using the open-source Swiss Ephemeris library.
+
+Note on Swiss Ephemeris:
+Vedic astronomical planetary calculations are computed using pyswisseph (Swiss Ephemeris by Astrodienst AG).
+Free use of Swiss Ephemeris fits an open-source (AGPL-compatible) release. A closed-source commercial launch needs a paid licence, so decide before monetising. See docs/adr/0003-swiss-ephemeris-licence.md for details.

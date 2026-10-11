@@ -8,6 +8,7 @@ from sqlalchemy import String, Integer, Text, DateTime, ForeignKey
 from sqlalchemy.dialects.postgresql import UUID, JSONB, TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from pgvector.sqlalchemy import Vector
+from app.config import settings
 from app.models.base import Base
 
 class AstroRule(Base):
@@ -53,7 +54,7 @@ class KnowledgeChunk(Base):
     document_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("knowledge_documents.id", ondelete="CASCADE"), nullable=False, index=True)
     chunk_text: Mapped[str] = mapped_column(Text, nullable=False)
     metadata_: Mapped[Optional[Dict[str, Any]]] = mapped_column("metadata", JSONB, nullable=True)
-    embedding: Mapped[Optional[list[float]]] = mapped_column(Vector(1536), nullable=True)
+    embedding: Mapped[Optional[list[float]]] = mapped_column(Vector(settings.embedding_dim), nullable=True)
     tsv: Mapped[Optional[Any]] = mapped_column(TSVECTOR, nullable=True)
 
     document: Mapped["KnowledgeDocument"] = relationship("KnowledgeDocument", back_populates="chunks")

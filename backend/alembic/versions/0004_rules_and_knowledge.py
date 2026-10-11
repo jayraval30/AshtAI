@@ -11,6 +11,7 @@ from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 from pgvector.sqlalchemy import Vector
+from app.config import settings
 
 revision: str = '0004'
 down_revision: Union[str, None] = '0003'
@@ -63,7 +64,7 @@ def upgrade() -> None:
         sa.Column('document_id', postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column('chunk_text', sa.Text(), nullable=False),
         sa.Column('metadata', postgresql.JSONB(astext_type=sa.Text()), nullable=True),
-        sa.Column('embedding', Vector(1536), nullable=True),
+        sa.Column('embedding', Vector(settings.embedding_dim), nullable=True),
         sa.Column('tsv', postgresql.TSVECTOR(), nullable=True),
         sa.ForeignKeyConstraint(['document_id'], ['knowledge_documents.id'], ondelete='CASCADE'),
         sa.PrimaryKeyConstraint('id')

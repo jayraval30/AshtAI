@@ -1,8 +1,8 @@
 """
 Application configuration settings powered by Pydantic Settings.
-Loads environment variables from environment or .env file.
+Loads environment variables from environment or .env file with free-tier defaults.
 """
-from typing import List, Union
+from typing import List, Optional, Union
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings
 
@@ -21,8 +21,8 @@ class Settings(BaseSettings):
     postgres_password: str = "astro_secret"
     postgres_db: str = "astro_db"
 
-    # Redis Cache
-    redis_url: str = "redis://localhost:6379"
+    # Optional Redis Cache (blank = in-process memory cache)
+    redis_url: Optional[str] = None
 
     # Security & Tokens
     jwt_secret: str = "404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970"
@@ -39,16 +39,20 @@ class Settings(BaseSettings):
             return [i.strip() for i in v.split(",") if i.strip()]
         return v
 
-    # LLM & AI Pipeline
-    llm_provider: str = "openai"
-    llm_api_key: str = "dummy-key"
-    llm_model_main: str = "gpt-4o"
-    llm_model_fast: str = "gpt-4o-mini"
-    embedding_model: str = "text-embedding-3-small"
+    # LLM & AI Pipeline (Free & Local Options)
+    # Providers: ollama (local default), groq (free hosted), gemini, openrouter
+    llm_provider: str = "ollama"
+    llm_api_key: Optional[str] = None
+    llm_model_main: str = "llama3:8b"
+    ollama_base_url: str = "http://localhost:11434"
 
-    # Third Party Integrations
-    geocoding_api_key: str = "dummy-key"
-    payment_gateway_key: str = "dummy-key"
+    # Embeddings & RAG (Local sentence-transformers, no paid embedding API)
+    embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    embedding_dim: int = 384
+    reranker_enabled: bool = False
+
+    # Notifications (Free providers: none, email, telegram)
+    notify_provider: str = "none"
 
     # Frontend base URL for links and verification
     vite_api_base_url: str = "http://localhost:8000/api/v1"
