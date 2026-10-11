@@ -1,0 +1,17 @@
+version: 1
+tradition: Parashari
+topic: yogas
+rules:
+  - id: YOGA_GAJA_KESARI
+    condition:
+      aspects: ["Jupiter in Kendra from Moon"]
+    interpretation: "Gaja Kesari Yoga confers lasting reputation, virtuous conduct, intellectual eminence, and triumph over obstacles."
+    strength_weight: 0.92
+    source_reference: "BPHS_CH36_YOGAS"
+
+  - id: YOGA_BUDHA_ADITYA
+    condition:
+      aspects: ["Sun and Mercury conjunct"]
+    interpretation: "Budhaditya Yoga bestows sharp intellect, eloquence, analytical skills, and administrative capability."
+    strength_weight: 0.88
+    source_reference: "SARAVALI_CH34"

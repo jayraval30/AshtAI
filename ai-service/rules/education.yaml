@@ -1,0 +1,19 @@
+version: 1
+tradition: Parashari
+topic: education
+rules:
+  - id: RULE_MER_H4_EDUCATION
+    condition:
+      planet: Mercury
+      house: 4
+    interpretation: "Mercury in the 4th house supports analytical intellect, learning acumen, academic scholarship, and memory."
+    strength_weight: 0.82
+    source_reference: "BPHS_CH24_V4"
+
+  - id: RULE_JUP_H5_WISDOM
+    condition:
+      planet: Jupiter
+      house: 5
+    interpretation: "Jupiter in the 5th house confers high discriminative intelligence (Buddhi), philosophical depth, and higher learning."
+    strength_weight: 0.90
+    source_reference: "BPHS_CH24_V5"

@@ -1,0 +1,19 @@
+version: 1
+tradition: Parashari
+topic: marriage
+rules:
+  - id: RULE_VEN_H7_MARRIAGE
+    condition:
+      planet: Venus
+      house: 7
+    interpretation: "Venus in the 7th house indicates a charming spouse, aesthetic inclinations in partnership, and passion."
+    strength_weight: 0.80
+    source_reference: "PHALADEEPIKA_CH8_V15"
+
+  - id: RULE_JUP_ASPECT_H7
+    condition:
+      planet: Jupiter
+      aspects: ["7"]
+    interpretation: "Jupiter casting aspect on the 7th house protects marital stability and indicates mutual respect."
+    strength_weight: 0.88
+    source_reference: "BPHS_CH26_V18"

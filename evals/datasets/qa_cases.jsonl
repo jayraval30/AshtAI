@@ -1,0 +1,2 @@
+{"id": "qa_001", "question": "What does Jupiter in the 10th house indicate for career?", "expected_topics": ["career", "dharma", "jupiter_10th"], "required_rules": ["RULE_JUP_H10_CAREER"]}
+{"id": "qa_002", "question": "When will my Saturn Mahadasha end?", "expected_topics": ["dasha", "saturn"], "requires_deterministic_dates": true}

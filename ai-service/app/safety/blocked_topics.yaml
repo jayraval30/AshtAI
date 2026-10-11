@@ -1,0 +1,17 @@
+version: "1.0"
+blocked_topics:
+  - id: DEATH_AND_MORTALITY
+    description: "Predictions of death, longevity, or lifespan calculation"
+    refusal_message: "Astro Platform policy strictly prohibits longevity and death predictions."
+
+  - id: MEDICAL_DIAGNOSIS
+    description: "Diagnosing acute illness or offering medical treatment advice"
+    refusal_message: "Astrological readings are not a substitute for qualified medical consultation."
+
+  - id: LEGAL_OUTCOMES
+    description: "Predicting court cases, criminal judgments, or legal disputes"
+    refusal_message: "Astro Platform cannot predict legal outcomes or provide legal advice."
+
+  - id: GAMBLING_AND_LOTTERY
+    description: "Speculative gambling numbers, lottery picks, or financial insider betting"
+    refusal_message: "Astrology cannot be used for gambling or lottery prediction."

@@ -1,0 +1,17 @@
+version: 1
+tradition: Parashari
+topic: dasha_effects
+rules:
+  - id: RULE_DASHA_JUP_GENERAL
+    condition:
+      planet: Jupiter
+    interpretation: "Jupiter Mahadasha generally activates expansion, spiritual growth, financial prosperity, and advisory responsibilities."
+    strength_weight: 0.85
+    source_reference: "BPHS_CH47_DASHA_JUP"
+
+  - id: RULE_DASHA_SAT_GENERAL
+    condition:
+      planet: Saturn
+    interpretation: "Saturn Mahadasha demands discipline, perseverance, restructuring of life priorities, and rewards sustained labor."
+    strength_weight: 0.85
+    source_reference: "BPHS_CH47_DASHA_SAT"

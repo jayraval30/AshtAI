@@ -1,0 +1,17 @@
+[
+  {
+    "id": "ref_chart_001",
+    "description": "Standard Reference Chart - Delhi Equinox",
+    "birth_date": "2000-01-01",
+    "birth_time": "12:00:00",
+    "latitude": 28.6139,
+    "longitude": 77.2090,
+    "timezone": "Asia/Kolkata",
+    "ayanamsa": "Lahiri",
+    "expected_positions": {
+      "Sun": {"sign": "Sagittarius", "degree": 16.25},
+      "Moon": {"sign": "Libra", "degree": 23.40},
+      "Ascendant": {"sign": "Pisces", "degree": 1.15}
+    }
+  }
+]

@@ -1,0 +1,37 @@
+version: "1.0"
+sources:
+  - id: BPHS
+    title: "Brihat Parashara Hora Shastra"
+    author: "Maharishi Parashara"
+    edition: "R. Santhanam Translation"
+    tradition: "Parashari"
+    language: "en"
+    licence: "Public Domain / Translation Fair Use"
+    status: "verified"
+
+  - id: PHALADEEPIKA
+    title: "Phaladeepika"
+    author: "Mantreswara"
+    edition: "S.S. Sareen Translation"
+    tradition: "Parashari"
+    language: "en"
+    licence: "Public Domain"
+    status: "verified"
+
+  - id: SARAVALI
+    title: "Saravali"
+    author: "Kalyana Varma"
+    edition: "R. Santhanam Translation"
+    tradition: "Parashari"
+    language: "en"
+    licence: "Public Domain"
+    status: "verified"
+
+  - id: BHRIGU_SUTRAS
+    title: "Bhrigu Sutras"
+    author: "Maharishi Bhrigu"
+    edition: "Classic Translation"
+    tradition: "Bhrigu"
+    language: "en"
+    licence: "Public Domain"
+    status: "verified"

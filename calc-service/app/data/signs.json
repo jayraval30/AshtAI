@@ -1,0 +1,14 @@
+[
+  {"id": 1, "name": "Aries", "sanskrit": "Mesha", "lord": "Mars", "element": "Fire"},
+  {"id": 2, "name": "Taurus", "sanskrit": "Vrishabha", "lord": "Venus", "element": "Earth"},
+  {"id": 3, "name": "Gemini", "sanskrit": "Mithuna", "lord": "Mercury", "element": "Air"},
+  {"id": 4, "name": "Cancer", "sanskrit": "Karka", "lord": "Moon", "element": "Water"},
+  {"id": 5, "name": "Leo", "sanskrit": "Simha", "lord": "Sun", "element": "Fire"},
+  {"id": 6, "name": "Virgo", "sanskrit": "Kanya", "lord": "Mercury", "element": "Earth"},
+  {"id": 7, "name": "Libra", "sanskrit": "Tula", "lord": "Venus", "element": "Air"},
+  {"id": 8, "name": "Scorpio", "sanskrit": "Vrischika", "lord": "Mars", "element": "Water"},
+  {"id": 9, "name": "Sagittarius", "sanskrit": "Dhanu", "lord": "Jupiter", "element": "Fire"},
+  {"id": 10, "name": "Capricorn", "sanskrit": "Makara", "lord": "Saturn", "element": "Earth"},
+  {"id": 11, "name": "Aquarius", "sanskrit": "Kumbha", "lord": "Saturn", "element": "Air"},
+  {"id": 12, "name": "Pisces", "sanskrit": "Meena", "lord": "Jupiter", "element": "Water"}
+]

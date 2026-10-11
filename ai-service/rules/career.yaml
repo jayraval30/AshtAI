@@ -1,0 +1,19 @@
+version: 1
+tradition: Parashari
+topic: career
+rules:
+  - id: RULE_JUP_H10_CAREER
+    condition:
+      planet: Jupiter
+      house: 10
+    interpretation: "Jupiter in the 10th house confers honor, advisory roles, teaching ability, and professional ethics."
+    strength_weight: 0.85
+    source_reference: "BPHS_CH24_V12"
+
+  - id: RULE_SUN_H10_CAREER
+    condition:
+      planet: Sun
+      house: 10
+    interpretation: "The Sun has Digbala (directional strength) in the 10th house, indicating leadership, executive authority, and government connections."
+    strength_weight: 0.90
+    source_reference: "BPHS_CH24_V10"
