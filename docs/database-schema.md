@@ -1,8 +1,19 @@
 # Database Schema Specification
 
+All migrations are managed using **Alembic** (`backend/alembic/versions/`).
+
+## Migrations Overview
+- `0001_users_and_auth.py`: `users`, `refresh_tokens`.
+- `0002_birth_profiles_and_charts.py`: `birth_profiles`, `calc_settings`, `engine_versions`, `chart_snapshots`.
+- `0003_timeline.py`: `dasha_periods`, `timeline_entries`.
+- `0004_rules_and_knowledge.py`: Enables `vector` and `pg_trgm`; creates `astro_rules`, `rule_versions`, `knowledge_documents`, `knowledge_chunks`.
+- `0005_predictions_chat_feedback.py`: `predictions`, `prediction_evidence`, `chat_sessions`, `chat_messages`, `feedback`, `outcome_reports`.
+- `0006_subscriptions.py`: `subscriptions`, `entitlements`, `payment_refs`.
+- `0007_audit_logs.py`: `audit_logs`.
+
 ## Extensions
-- `uuid-ossp` or `pgcrypto` for UUID v4 generation.
-- `vector` (pgvector) for embedding similarity search.
+- `pgcrypto` for UUID v4 generation (`gen_random_uuid()`).
+- `vector` (pgvector) for embedding similarity search (`Vector(1536)`).
 - `pg_trgm` for trigram matching and fuzzy text search.
 
 ## Core Relational Tables

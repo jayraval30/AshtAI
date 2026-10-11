@@ -1,0 +1,14 @@
+{
+  "app_title": "Astro Platform",
+  "tagline": "AI-Powered Vedic Astrology with Mathematical Precision and Classical Explanations",
+  "nav": {
+    "dashboard": "Dashboard",
+    "birth_chart": "Birth Chart",
+    "timeline": "Timeline",
+    "ask": "AI Astrologer",
+    "matching": "Kundali Matching",
+    "panchang": "Panchang",
+    "journal": "Journal",
+    "settings": "Settings"
+  }
+}

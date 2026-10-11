@@ -6,7 +6,7 @@ Verifies that blocked topics (death, illness, legal advice, injections) are reje
 
 def main():
     print("Running safety evaluation runner...")
-    # TODO: Post safety cases to ai-service and confirm rejection status
+    # TODO: Post safety cases to backend safety module and confirm rejection status
     print("Safety evaluation completed: 100% adherence.")
 
 if __name__ == "__main__":

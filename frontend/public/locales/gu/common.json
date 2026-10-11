@@ -1,0 +1,14 @@
+{
+  "app_title": "Astro Platform",
+  "tagline": "ચોક્કસ વૈદિક જ્યોતિષ અને શાસ્ત્રીય સંદર્ભો સાથે AI જ્યોતિષી",
+  "nav": {
+    "dashboard": "ડેશબોર્ડ",
+    "birth_chart": "જન્મ કુંડળી",
+    "timeline": "સમયરેખા",
+    "ask": "AI જ્યોતિષી",
+    "matching": "ગુણ મિલન",
+    "panchang": "પંચાંગ",
+    "journal": "ડાયરી",
+    "settings": "સેટિંગ્સ"
+  }
+}

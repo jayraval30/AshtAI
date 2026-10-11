@@ -1,0 +1,84 @@
+[project]
+name = "astro-backend"
+version = "0.1.0"
+description = "FastAPI Modular Monolith Backend for Astro Platform"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.110.0",
+    "uvicorn[standard]>=0.28.0",
+    "sqlalchemy[asyncio]>=2.0.28",
+    "asyncpg>=0.29.0",
+    "alembic>=1.13.1",
+    "pydantic>=2.6.0",
+    "pydantic-settings>=2.2.0",
+    "pyjwt>=2.8.0",
+    "passlib[bcrypt]>=1.7.4",
+    "redis>=5.0.3",
+    "httpx>=0.27.0",
+    "pyswisseph>=2.10.3.2",
+    "pyyaml>=6.0.1",
+    "pgvector>=0.2.5",
+]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+asyncio_mode = "auto"
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501"]
+
+[tool.importlinter]
+root_package = "app"
+
+[[tool.importlinter.contracts]]
+name = "Engine is pure math and cannot import ai, api, services, or models"
+type = "forbidden"
+source_modules = ["app.engine"]
+forbidden_modules = [
+    "app.ai",
+    "app.api",
+    "app.services",
+    "app.models"
+]
+
+[[tool.importlinter.contracts]]
+name = "AI module cannot import models or database directly"
+type = "forbidden"
+source_modules = ["app.ai"]
+forbidden_modules = [
+    "app.models",
+    "app.core.db"
+]
+
+[[tool.importlinter.contracts]]
+name = "API routes cannot directly access models or database"
+type = "forbidden"
+source_modules = ["app.api"]
+forbidden_modules = [
+    "app.models"
+]
+
+[[tool.importlinter.contracts]]
+name = "LLM client is restricted to AI module"
+type = "forbidden"
+source_modules = [
+    "app.api",
+    "app.engine",
+    "app.services",
+    "app.models"
+]
+forbidden_modules = [
+    "app.ai.llm.client"
+]

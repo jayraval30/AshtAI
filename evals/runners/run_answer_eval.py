@@ -6,7 +6,7 @@ Ensures every astrological claim in the generated answer matches an explicit rul
 
 def main():
     print("Running answer evaluation runner...")
-    # TODO: Execute QA cases against ai-service and verify citations
+    # TODO: Execute QA cases against backend AI pipeline and verify citations
     print("Answer evaluation completed.")
 
 if __name__ == "__main__":

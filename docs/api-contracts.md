@@ -1,8 +1,11 @@
 # Astro Platform — API Contracts
 
-## Public API (`backend` :8080)
+## Public API (`backend` :8000)
 
 Base URL: `/api/v1`
+
+### Health
+- `GET /health` or `GET /api/v1/health` — Service health check.
 
 ### Authentication & User
 - `POST /auth/register` — Register a new user account.
@@ -48,20 +51,5 @@ Base URL: `/api/v1`
 - `GET|POST|PUT /admin/rules` — Manage rule definitions (Admin role).
 - `GET|POST|PUT /admin/knowledge` — Manage knowledge documents (Admin role).
 
----
-
-## Internal Service Contracts
-
-### Calc Service (`calc-service` :8001)
-- `POST /v1/chart` — Calculate planetary longitudes, signs, houses, nakshatras, and D-charts.
-- `POST /v1/dasha` — Calculate Vimshottari dasha hierarchy.
-- `POST /v1/transits` — Calculate active transit alignments.
-- `POST /v1/panchang` — Compute Tithi, Vara, Nakshatra, Yoga, Karana.
-- `POST /v1/matching` — Compute 36 Guna Ashtakoota score.
-- `POST /v1/rectify` — Run rectification evaluation.
-- `GET /health` — Service health check.
-
-### AI Service (`ai-service` :8002)
-- `POST /v1/answer` — Run 9-step pipeline and return structured astrological interpretation.
-- `POST /v1/ingest` — Chunk, embed, and index classical astrological text.
-- `GET /health` — Service health check.
+> [!NOTE]
+> There are no internal HTTP microservice APIs. Planetary calculations (`app/engine`) and AI pipeline execution (`app/ai`) run in-process within the FastAPI modular monolith.

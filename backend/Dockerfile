@@ -1,20 +1,19 @@
-FROM maven:3.9.6-eclipse-temurin-21 AS build
+FROM python:3.12-slim
+
 WORKDIR /app
 
-COPY pom.xml .
-# Pre-fetch dependencies
-RUN mvn dependency:go-offline -B
+# Install build dependencies for pyswisseph and native compilation
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    curl \
+    libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
 
-COPY src ./src
-RUN mvn clean package -DskipTests
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-FROM eclipse-temurin:21-jre-alpine
-WORKDIR /app
+COPY . .
 
-RUN apk add --no-cache curl wget
+EXPOSE 8000
 
-COPY --from=build /app/target/*.jar app.jar
-
-EXPOSE 8080
-
-ENTRYPOINT ["java", "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

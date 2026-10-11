@@ -1,4 +1,4 @@
-.PHONY: up down build logs test lint clean
+.PHONY: up down build logs test lint migrate seed clean
 
 up:
 	docker compose up -d
@@ -11,6 +11,12 @@ build:
 
 logs:
 	docker compose logs -f
+
+migrate:
+	cd backend && alembic upgrade head
+
+seed:
+	./scripts/seed.sh
 
 test:
 	./scripts/test-all.sh

@@ -1,16 +1,10 @@
 #!/usr/bin/env bash
 set -e
 
-echo "Running tests across all projects..."
+echo "Running tests across Astro Platform..."
 
-echo "==> Running Backend Tests..."
-(cd backend && mvn test)
-
-echo "==> Running Calc Service Tests..."
-(cd calc-service && pytest)
-
-echo "==> Running AI Service Tests..."
-(cd ai-service && pytest)
+echo "==> Running Backend Tests (API, Engine, AI)..."
+(cd backend && pytest)
 
 echo "==> Running Evals..."
 (cd evals && python runners/run_calc_eval.py)

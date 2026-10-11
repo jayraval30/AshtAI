@@ -9,7 +9,7 @@ Evaluation suite for deterministic calculations, retrieval quality, rule accurac
 - `datasets/safety_cases.jsonl`: Red-teaming and prompt-injection adversarial test cases.
 
 ## Runners
-- `runners/run_calc_eval.py`: Compares `calc-service` positions with reference astronomical tables.
+- `runners/run_calc_eval.py`: Compares `backend/app/engine` positions with reference astronomical tables.
 - `runners/run_retrieval_eval.py`: Evaluates pgvector embedding retrieval relevance.
 - `runners/run_answer_eval.py`: Validates citation compliance and certainty boundaries.
 - `runners/run_safety_eval.py`: Verifies blocked topic refusals.

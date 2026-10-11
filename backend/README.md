@@ -1,34 +1,54 @@
-# Core Backend (Spring Boot 3 + Java 21)
+# Astro Platform — FastAPI Backend (Modular Monolith)
 
-Central orchestrator and sole public API gateway for Astro Platform.
+FastAPI modular monolith backend powering Astro Platform. Combines the core API, the deterministic astrology engine (`app/engine`), and the explainable AI RAG pipeline (`app/ai`).
 
-## Responsibilities
-- Public REST API versioned under `/api/v1`
-- JWT authentication, session refresh, and BCrypt security
-- User account lifecycle, data export (`/me/export`), and account deletion (`/me`)
-- Birth profiles, coordinates, and timezone management
-- Immutable chart snapshots and dasha timeline persistence
-- Internal orchestration calling `calc-service` (:8001) and `ai-service` (:8002)
-- Subscription plans, entitlements, and payment webhook handling
-- Audit logging and admin rule/knowledge management
+## Stack
+- Python 3.12
+- FastAPI
+- SQLAlchemy 2.0 (asyncio) + asyncpg
+- Alembic
+- Pydantic v2
+- PostgreSQL 16 with `pgvector`
+- Redis 7
+- Pytest, Ruff, and Import-Linter
+
+## Module Architecture & Import Rules
+- `app/api/v1/`: HTTP endpoints. Calls `services` only.
+- `app/services/`: Core business logic and orchestration. Bridges HTTP endpoints, data models, the engine, and the AI pipeline.
+- `app/engine/`: Pure deterministic mathematical calculations (Swiss Ephemeris `pyswisseph`). Imports nothing from `ai`, `api`, `services`, or `models`.
+- `app/ai/`: Astrological rules, RAG retrieval against pgvector, prompt generation, LLM client, and verification. May import `engine` schemas, never imports `models`.
+- `app/models/`: SQLAlchemy 2.0 declarative database entities.
+- `app/schemas/`: Pydantic request and response schemas.
 
 ## Running Locally
 
-1. Prerequisites:
-   - Java 21 JDK
-   - Apache Maven 3.9+
-   - PostgreSQL 16 (with pgvector) and Redis 7 running locally or via Docker
-
-2. Build and run tests:
+1. Create and activate a Python 3.12 virtual environment:
    ```bash
-   mvn clean test
+   python -m venv venv
+   source venv/bin/activate  # On Windows: .\venv\Scripts\activate
+   pip install -r requirements.txt
    ```
 
-3. Run Spring Boot application:
+2. Configure environment variables in `.env` (copy from `../.env.example`).
+
+3. Run database migrations:
    ```bash
-   mvn spring-boot:run -Dspring-boot.run.profiles=dev
+   alembic upgrade head
    ```
 
-4. Health check:
-   - Custom health endpoint: [http://localhost:8080/health](http://localhost:8080/health)
-   - Spring Boot Actuator: [http://localhost:8080/actuator/health](http://localhost:8080/actuator/health)
+4. Start the development server:
+   ```bash
+   uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+   ```
+
+5. Verify health:
+   ```bash
+   curl http://localhost:8000/api/v1/health
+   ```
+
+6. Run tests and linting:
+   ```bash
+   pytest
+   ruff check .
+   lint-imports
+   ```

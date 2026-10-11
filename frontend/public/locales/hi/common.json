@@ -1,0 +1,14 @@
+{
+  "app_title": "Astro Platform",
+  "tagline": "सटीक वैदिक ज्योतिष और शास्त्रीय प्रमाणों के साथ AI ज्योतिषी",
+  "nav": {
+    "dashboard": "डैशबोर्ड",
+    "birth_chart": "जन्म कुंडली",
+    "timeline": "कालचक्र",
+    "ask": "AI ज्योतिषी",
+    "matching": "कुंडली मिलान",
+    "panchang": "पंचांग",
+    "journal": "दैनिकी",
+    "settings": "सेटिंग्स"
+  }
+}

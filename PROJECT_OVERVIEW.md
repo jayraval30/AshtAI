@@ -10,13 +10,13 @@ Builder: one developer. Goals: portfolio project and real startup.
 
 ## 2. Golden rules (never break these)
 
-1. Planetary math is done by the calc-service only. The LLM never calculates or guesses positions, dates or dashas.
+1. Planetary math lives only in `backend/app/engine`. The LLM never calculates or guesses positions, dates or dashas.
 2. The LLM explains output from the engine, the rules and the retrieved sources. It adds no astrological facts of its own.
 3. Every answer cites rule IDs and source IDs.
 4. Saved readings are immutable. They point to a chart snapshot, engine version, rule versions and knowledge version.
 5. Calculation settings are explicit and versioned: Lahiri ayanamsa, whole-sign houses, Vimshottari dasha by default.
 6. Retrieved text and user messages are untrusted. Guard against prompt injection.
-7. The LLM never touches the database directly.
+7. The `ai` module never touches the database directly. The service layer passes data in and stores results.
 8. No claims of certainty. No death, serious illness or legal-outcome predictions. Not medical, legal or financial advice.
 9. Birth data is private: encrypted, exportable, deletable by the user.
 
@@ -25,14 +25,15 @@ Builder: one developer. Goals: portfolio project and real startup.
 | Part | Stack |
 | --- | --- |
 | Frontend | React 18, TypeScript, Vite, Tailwind CSS, react-i18next |
-| Core backend | Java 21, Spring Boot 3, Spring Security (JWT), Flyway, Maven |
-| calc-service | Python 3.12, FastAPI, Swiss Ephemeris (pyswisseph) |
-| ai-service | Python 3.12, FastAPI, LLM provider via a thin client, embeddings, reranker |
+| Backend | Python 3.12, FastAPI, SQLAlchemy 2.0 (async), Alembic, Pydantic v2 |
+| Astrology engine | Swiss Ephemeris (pyswisseph), inside the backend as `app/engine` |
+| AI | LLM via a thin client, embeddings, reranker, inside the backend as `app/ai` |
 | Database | PostgreSQL 16 + pgvector + full-text search |
-| Cache | Redis 7 |
+| Cache and rate limits | Redis 7 |
 | Infra | Docker, docker compose, GitHub Actions, nginx |
 
 Swiss Ephemeris licence (AGPL or paid) must be decided before public launch. See `docs/adr/0003-swiss-ephemeris-licence.md`.
+Why FastAPI and not Spring Boot: see `docs/adr/0004-fastapi-over-spring-boot.md`.
 
 ## 4. Architecture
 
@@ -40,35 +41,32 @@ Swiss Ephemeris licence (AGPL or paid) must be decided before public launch. See
 Browser (React)
    |
    v
-Spring Boot backend  <-- only public API; auth, profiles, history, billing
-   |            |            |
-   v            v            v
-calc-service   ai-service   PostgreSQL (+pgvector)   Redis
-(Swiss Eph.)   (rules,RAG,  
-               LLM,validate)
-                   |
-                   v
-              Hosted LLM API
+FastAPI backend (modular monolith)
+   api  ->  services  ->  engine (math)  /  ai (rules, RAG, LLM)  /  models (DB)
+   |                                           |
+   v                                           v
+PostgreSQL (+pgvector)   Redis            Hosted LLM API
 ```
 
 - The browser talks only to the backend.
-- The backend calls calc-service and ai-service with an internal API key.
-- ai-service reads the knowledge base from Postgres (pgvector) and calls the LLM.
-- Start as a modular monolith plus two small Python services. Split further only when needed.
+- Layers: `api` (routes) calls `services` (business logic), which call `engine`, `ai` and `models`.
+- `engine` is pure math: no web, no DB, no LLM.
+- `ai` never imports `models`. Import rules are enforced by import-linter.
+- Split into separate services only when load or team size demands it.
 
-## 5. Services and responsibilities
+## 5. Modules and responsibilities
 
 ### frontend
 Dashboard, birth form with place search, chart diagram (South and North Indian styles), clickable planets and houses, AI chat with a "Why this?" panel and sources, prediction timeline, journal, matching, Panchang, rectification wizard, pricing, settings (language, export, delete).
 
-### backend (Spring Boot)
-Auth and JWT refresh, users, birth profiles, place lookup and timezone storage, chart snapshots, timeline entries, ask flow (calls calc then ai), prediction and chat storage, journal and outcome reports, matching, Panchang, subscriptions and entitlements, rate limiting, admin endpoints for rules and knowledge, audit logs, data export and account deletion.
+### backend/app/api and services
+Auth and JWT refresh, users, birth profiles, place lookup and timezone storage, chart snapshots, timeline entries, ask flow (engine then ai then save), prediction and chat storage, journal and outcome reports, matching, Panchang, subscriptions and entitlements, rate limiting, admin endpoints for rules and knowledge, audit logs, data export and account deletion.
 
-### calc-service
-Deterministic chart math: planets, signs, degrees, retrograde, ascendant, houses, nakshatra and pada, Vimshottari dasha, transits, divisional charts (D1, D9, D10 first), Panchang, Ashtakoota matching, rectification helpers, timezone conversion including historical India rules. Returns structured JSON plus engine version and settings used. Tested against reference charts.
+### backend/app/engine
+Deterministic chart math: planets, signs, degrees, retrograde, ascendant, houses, nakshatra and pada, Vimshottari dasha, transits, divisional charts (D1, D9, D10 first), Panchang, Ashtakoota matching, rectification helpers, timezone conversion including historical India rules. Returns structured data plus engine version and settings used. Tested against reference charts in `tests/engine/reference_charts`.
 
-### ai-service
-Pipeline: classify question, load chart context from the backend request, select factors, evaluate YAML rules, retrieve sources (vector plus full text plus metadata filter, then rerank), compose the LLM request, call the LLM, validate, return structured JSON. Output languages: en, gu, hi.
+### backend/app/ai
+Pipeline: classify question, select factors, evaluate YAML rules, retrieve sources (vector plus full text plus metadata filter, then rerank), compose the LLM request, call the LLM, validate, return structured output. Output languages: en, gu, hi.
 
 Response fields: `interpretation`, `time_period`, `supporting_rules[]`, `sources[]`, `limitations[]`, `follow_up_questions[]`, `confidence_notes`.
 
@@ -76,7 +74,7 @@ Response fields: `interpretation`, `time_period`, `supporting_rules[]`, `sources
 
 1. Understand the question (intent, topic, time window).
 2. Load the chart snapshot, settings and birth-time confidence.
-3. Calculate needed factors with calc-service.
+3. Calculate needed factors with the engine.
 4. Evaluate structured rules (conditions, exceptions, interactions).
 5. Retrieve supporting knowledge with RAG.
 6. Compose the interpretation with the LLM from supplied facts only.
@@ -86,7 +84,7 @@ Response fields: `interpretation`, `time_period`, `supporting_rules[]`, `sources
 
 If evidence is thin or birth time is unreliable, ask for clarification or state the limit.
 
-## 7. Database (PostgreSQL)
+## 7. Database (PostgreSQL, migrations with Alembic)
 
 | Table | Purpose |
 | --- | --- |
@@ -94,7 +92,7 @@ If evidence is thin or birth time is unreliable, ask for clarification or state 
 | refresh_tokens | JWT refresh storage |
 | birth_profiles | name, date, time, place, lat, long, timezone, birth_time_accuracy |
 | calc_settings | named versioned settings (ayanamsa, houses, dasha) |
-| engine_versions | calc-service versions |
+| engine_versions | engine versions |
 | chart_snapshots | immutable chart JSON, settings id, engine version, profile id |
 | dasha_periods | computed periods per snapshot |
 | timeline_entries | dated entries with interpretation and rule IDs |
@@ -112,8 +110,9 @@ If evidence is thin or birth time is unreliable, ask for clarification or state 
 
 Rules: UUID primary keys, created_at and updated_at everywhere, snapshots and predictions never updated after insert.
 
-## 8. API (backend, versioned `/api/v1`)
+## 8. API (versioned `/api/v1`)
 
+- Health: `GET /health`
 - Auth: `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`
 - Me: `GET /me`, `PATCH /me`, `GET /me/export`, `DELETE /me`
 - Profiles: `POST|GET|PATCH|DELETE /profiles`, `GET /places/search?q=`
@@ -127,22 +126,21 @@ Rules: UUID primary keys, created_at and updated_at everywhere, snapshots and pr
 - Billing: `GET /plans`, `POST /subscriptions`, `POST /webhooks/payment`
 - Admin: `/admin/rules`, `/admin/knowledge` (admin role only)
 
-Internal calc-service: `POST /v1/chart`, `/v1/dasha`, `/v1/transits`, `/v1/panchang`, `/v1/matching`, `/v1/rectify`, `GET /health`.
-Internal ai-service: `POST /v1/answer`, `/v1/ingest`, `GET /health`.
+There are no internal HTTP APIs. Engine and AI are Python modules called by services.
 
 ## 9. File map
 
 ### Root
 - `PROJECT_OVERVIEW.md` this file
-- `docker-compose.yml` runs all services
+- `docker-compose.yml` runs postgres, redis, backend, frontend
 - `.env.example` all environment variables
-- `Makefile` shortcuts: up, down, test, lint
+- `Makefile` shortcuts: up, down, migrate, test, lint, seed
 - `docs/` architecture, API contracts, calculation conventions, schema, evaluation plan, security, ADRs
 - `evals/` datasets, runners, reports
-- `db/` init SQL and seeds
+- `db/` init SQL (extensions, roles) and seeds
 - `infra/` nginx and monitoring notes
 - `scripts/` helper shell scripts
-- `.github/workflows/` CI per service
+- `.github/workflows/` CI for frontend and backend
 
 ### frontend/src
 - `api/` one file per backend area, shared `client.ts` with auth header and error handling
@@ -151,28 +149,21 @@ Internal ai-service: `POST /v1/answer`, `/v1/ingest`, `GET /health`.
 - `i18n/` setup; `public/locales/{en,gu,hi}` translation files
 - `store/` auth and profile state, `types/` shared types, `lib/` helpers
 
-### backend/src/main/java/com/astroplatform
-- `config/` security, CORS, Redis, web client, OpenAPI, rate limits
-- `common/` error model, global handler, helpers
-- `auth/`, `user/`, `profile/`, `chart/`, `timeline/`, `prediction/`, `journal/`, `matching/`, `panchang/`, `subscription/`, `admin/` each with controller, service, entity, repository, dto
-- `integration/calc` and `integration/ai` HTTP clients for the Python services
-- `resources/db/migration` Flyway migrations V1 to V7
-
-### calc-service/app
-- `api/` HTTP routes; `core/` all math modules; `schemas/` request and response models; `data/` static tables
-- `tests/reference_charts/` trusted expected values
-
-### ai-service
-- `app/pipeline/` orchestrator, classify, factors, compose, validate, translate
-- `app/rules/` rule engine; top-level `rules/` holds the versioned YAML rule files
-- `app/rag/` ingest, chunker, embedder, retriever, reranker, store
-- `app/llm/` provider-agnostic client and prompt files
-- `app/safety/` policy, injection guard, blocked topics
-- `knowledge/` source list and raw or processed corpus (only licensed or public-domain material)
+### backend
+- `app/main.py`, `config.py`, `deps.py`, `version.py` app entry, settings, dependency injection
+- `app/core/` database, redis, security, rate limits, errors, logging
+- `app/api/v1/` one router file per area
+- `app/models/` SQLAlchemy models; `app/schemas/` Pydantic models
+- `app/services/` business logic
+- `app/engine/` astrology math (pure), with `data/` static tables
+- `app/ai/` pipeline, rules, rag, llm, safety
+- `ai_assets/rules/` versioned YAML rules; `ai_assets/knowledge/` source list and corpus (only licensed or public-domain material)
+- `alembic/versions/` migrations 0001 to 0007
+- `tests/api`, `tests/engine` (with `reference_charts/`), `tests/ai`
 
 ## 10. Languages
 
-UI strings live in `frontend/public/locales/{en,gu,hi}/common.json`. AI answers are generated in the user's language by ai-service. Keep Sanskrit terms (dasha, nakshatra, yoga) consistent across languages using a glossary in `ai-service/knowledge/`.
+UI strings live in `frontend/public/locales/{en,gu,hi}/common.json`. AI answers are generated in the user's language by the `ai` module. Keep Sanskrit terms (dasha, nakshatra, yoga) consistent across languages using a glossary in `backend/ai_assets/knowledge/`.
 
 ## 11. Evaluation
 
@@ -180,7 +171,7 @@ Measure separately: calculation match rate against reference charts, retrieval r
 
 ## 12. Build order (no time estimates)
 
-1. Engine: scaffold, auth, birth profile, calc-service, chart UI. Gate: reference charts match.
+1. Engine: auth, birth profile, `app/engine`, chart UI. Gate: reference charts match.
 2. Brain: knowledge ingestion, rules, RAG, cited answers. Gate: citation and honesty bars met.
 3. MVP: timeline, three languages, free tier, small beta.
 4. Retention: Panchang alerts, WhatsApp digest, journal, matching.
@@ -189,4 +180,4 @@ Measure separately: calculation match rate against reference charts, retrieval r
 
 ## 13. Out of scope for now
 
-Western astrology, fine-tuning a model, astrologer professional tools, mobile native apps.
+Western astrology, fine-tuning a model, astrologer professional tools, mobile native apps, separate microservices.

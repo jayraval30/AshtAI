@@ -6,7 +6,7 @@ Measures Recall@K and MRR on retrieval cases against PostgreSQL pgvector.
 
 def main():
     print("Running retrieval evaluation runner...")
-    # TODO: Connect to ai-service / pgvector store and query retrieval cases
+    # TODO: Connect to backend pgvector store and query retrieval cases
     print("Retrieval evaluation completed.")
 
 if __name__ == "__main__":
