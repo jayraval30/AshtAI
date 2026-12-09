@@ -2,7 +2,7 @@
 Safety and Ethics Policy Enforcement.
 Enforces prohibitions on death, fatal illness, legal outcome predictions, and absolute certainty.
 """
-from typing import Dict, Any, List
+from typing import Any, Dict
 
 # TODO: Connect with blocked_topics.yaml to evaluate forbidden query intents
 

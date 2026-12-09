@@ -11,7 +11,7 @@ Executes the 9 steps in order:
 8. Package prediction payload for backend immutable persistence
 9. Format response with periods, supporting rules, sources, and limitations
 """
-from typing import Dict, Any
+from typing import Any, Dict
 
 # TODO: Connect all 9 pipeline steps sequentially
 

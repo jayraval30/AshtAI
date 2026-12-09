@@ -2,7 +2,7 @@
 PostgreSQL pgvector Storage Client.
 Interacts with knowledge_documents and knowledge_chunks tables in PostgreSQL.
 """
-from typing import List, Dict, Any, Optional
+from typing import Any, Dict, List
 
 # TODO: Connect with psycopg2 / sqlalchemy connection pool
 

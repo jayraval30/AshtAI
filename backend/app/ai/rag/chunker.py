@@ -2,7 +2,7 @@
 Semantic Astrological Text Chunker.
 Splits classical scriptures (shlokas/sutras) preserving verse boundaries and context.
 """
-from typing import List, Dict, Any
+from typing import Any, Dict, List
 
 # TODO: Implement chapter and shloka-aware splitting for Brihat Parashara Hora Shastra, Phaladeepika, etc.
 

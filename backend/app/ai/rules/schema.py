@@ -2,8 +2,10 @@
 Pydantic schemas for Astrological Rules.
 Enforces structure on YAML rule definitions: id, tradition, topic, condition, interpretation, citations.
 """
+from typing import List, Optional
+
 from pydantic import BaseModel
-from typing import List, Dict, Any, Optional
+
 
 class RuleCondition(BaseModel):
     planet: Optional[str] = None

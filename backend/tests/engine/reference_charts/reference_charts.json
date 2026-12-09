@@ -1,0 +1,236 @@
+[
+  {
+    "name": "Ahmedabad 1995-08-15 10:30",
+    "verified": true,
+    "source": "AstroSage Cloud, Lahiri, whole sign, mean node",
+    "input": {
+      "date": "1995-08-15",
+      "time": "10:30",
+      "lat": 23.0225,
+      "lon": 72.5714,
+      "tz": "Asia/Kolkata"
+    },
+    "expected": {
+      "ascendant": {
+        "sign": "Virgo",
+        "deg_in_sign": 25.2039
+      },
+      "planets": {
+        "Sun": {
+          "sign": "Cancer",
+          "deg_in_sign": 28.1311,
+          "nakshatra": "Ashlesha",
+          "pada": 4
+        },
+        "Moon": {
+          "sign": "Pisces",
+          "deg_in_sign": 24.9203,
+          "nakshatra": "Revati",
+          "pada": 3
+        },
+        "Mars": {
+          "sign": "Virgo",
+          "deg_in_sign": 21.3394,
+          "nakshatra": "Hasta",
+          "pada": 4
+        },
+        "Mercury": {
+          "sign": "Leo",
+          "deg_in_sign": 15.2800,
+          "nakshatra": "Purva Phalguni",
+          "pada": 1
+        },
+        "Jupiter": {
+          "sign": "Scorpio",
+          "deg_in_sign": 11.9983,
+          "nakshatra": "Anuradha",
+          "pada": 3
+        },
+        "Venus": {
+          "sign": "Cancer",
+          "deg_in_sign": 26.5400,
+          "nakshatra": "Ashlesha",
+          "pada": 3
+        },
+        "Saturn": {
+          "sign": "Aquarius",
+          "deg_in_sign": 29.6831,
+          "nakshatra": "Purva Bhadrapada",
+          "pada": 3
+        },
+        "Rahu": {
+          "sign": "Libra",
+          "deg_in_sign": 5.9864,
+          "nakshatra": "Chitra",
+          "pada": 4
+        },
+        "Ketu": {
+          "sign": "Aries",
+          "deg_in_sign": 5.9864,
+          "nakshatra": "Ashwini",
+          "pada": 2
+        }
+      },
+      "dasha": {
+        "mahadasha_lord": "Venus",
+        "mahadasha_start": "2009-02-06"
+      }
+    }
+  },
+  {
+    "name": "Ahmedabad 1995-08-15 22:30 (night birth)",
+    "verified": true,
+    "source": "AstroSage Cloud, Lahiri, whole sign, mean node",
+    "input": {
+      "date": "1995-08-15",
+      "time": "22:30",
+      "lat": 23.0225,
+      "lon": 72.5714,
+      "tz": "Asia/Kolkata"
+    },
+    "expected": {
+      "ascendant": {
+        "sign": "Aries",
+        "deg_in_sign": 4.0008
+      },
+      "planets": {
+        "Sun": {
+          "sign": "Cancer",
+          "deg_in_sign": 28.6114,
+          "nakshatra": "Ashlesha",
+          "pada": 4
+        },
+        "Moon": {
+          "sign": "Aries",
+          "deg_in_sign": 1.2722,
+          "nakshatra": "Ashwini",
+          "pada": 1
+        },
+        "Mars": {
+          "sign": "Virgo",
+          "deg_in_sign": 21.6536,
+          "nakshatra": "Hasta",
+          "pada": 4
+        },
+        "Mercury": {
+          "sign": "Leo",
+          "deg_in_sign": 16.1161,
+          "nakshatra": "Purva Phalguni",
+          "pada": 1
+        },
+        "Jupiter": {
+          "sign": "Scorpio",
+          "deg_in_sign": 12.0178,
+          "nakshatra": "Anuradha",
+          "pada": 3
+        },
+        "Venus": {
+          "sign": "Cancer",
+          "deg_in_sign": 27.1581,
+          "nakshatra": "Ashlesha",
+          "pada": 4
+        },
+        "Saturn": {
+          "sign": "Aquarius",
+          "deg_in_sign": 29.6531,
+          "nakshatra": "Purva Bhadrapada",
+          "pada": 3
+        },
+        "Rahu": {
+          "sign": "Libra",
+          "deg_in_sign": 5.9597,
+          "nakshatra": "Chitra",
+          "pada": 4
+        },
+        "Ketu": {
+          "sign": "Aries",
+          "deg_in_sign": 5.9597,
+          "nakshatra": "Ashwini",
+          "pada": 2
+        }
+      },
+      "dasha": {
+        "mahadasha_lord": "Sun",
+        "mahadasha_start": "2021-12-14"
+      }
+    }
+  },
+  {
+    "name": "Mumbai 1985-08-15 10:30",
+    "verified": true,
+    "source": "AstroSage Cloud, Lahiri, whole sign, mean node",
+    "input": {
+      "date": "1985-08-15",
+      "time": "10:30",
+      "lat": 19.0760,
+      "lon": 72.8777,
+      "tz": "Asia/Kolkata"
+    },
+    "expected": {
+      "ascendant": {
+        "sign": "Virgo",
+        "deg_in_sign": 26.5569
+      },
+      "planets": {
+        "Sun": {
+          "sign": "Cancer",
+          "deg_in_sign": 28.6714,
+          "nakshatra": "Ashlesha",
+          "pada": 4
+        },
+        "Moon": {
+          "sign": "Cancer",
+          "deg_in_sign": 13.1186,
+          "nakshatra": "Pushya",
+          "pada": 3
+        },
+        "Mars": {
+          "sign": "Cancer",
+          "deg_in_sign": 19.8864,
+          "nakshatra": "Ashlesha",
+          "pada": 1
+        },
+        "Mercury": {
+          "sign": "Cancer",
+          "deg_in_sign": 21.4358,
+          "nakshatra": "Ashlesha",
+          "pada": 2
+        },
+        "Jupiter": {
+          "sign": "Capricorn",
+          "deg_in_sign": 17.0364,
+          "nakshatra": "Shravana",
+          "pada": 3
+        },
+        "Venus": {
+          "sign": "Gemini",
+          "deg_in_sign": 21.1494,
+          "nakshatra": "Punarvasu",
+          "pada": 1
+        },
+        "Saturn": {
+          "sign": "Libra",
+          "deg_in_sign": 28.1631,
+          "nakshatra": "Vishakha",
+          "pada": 3
+        },
+        "Rahu": {
+          "sign": "Aries",
+          "deg_in_sign": 19.5136,
+          "nakshatra": "Bharani",
+          "pada": 2
+        },
+        "Ketu": {
+          "sign": "Libra",
+          "deg_in_sign": 19.5136,
+          "nakshatra": "Swati",
+          "pada": 4
+        }
+      },
+      "dasha": {
+        "mahadasha_lord": "Venus",
+        "mahadasha_start": "2014-09-05"
+      }
+    }
+  }
+]

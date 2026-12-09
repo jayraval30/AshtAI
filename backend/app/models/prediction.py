@@ -4,10 +4,13 @@ Predictions, evidence citations, and chat conversations SQLAlchemy models.
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
-from sqlalchemy import String, Text, DateTime, ForeignKey
-from sqlalchemy.dialects.postgresql import UUID, JSONB, ARRAY
+
+from sqlalchemy import DateTime, ForeignKey, String, Text
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app.models.base import Base
+
 
 class Prediction(Base):
     __tablename__ = "predictions"
@@ -51,3 +54,7 @@ class ChatMessage(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
 
     session: Mapped["ChatSession"] = relationship("ChatSession", back_populates="messages")
+
+# Re-export Feedback and OutcomeReport so callers can import from this module
+# (canonical definitions live in app.models.feedback)
+from app.models.feedback import Feedback, OutcomeReport  # noqa: E402, F401

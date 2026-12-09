@@ -2,6 +2,7 @@
 Health check endpoints for Astro Platform backend.
 """
 from fastapi import APIRouter
+
 from app.version import APP_VERSION
 
 router = APIRouter()

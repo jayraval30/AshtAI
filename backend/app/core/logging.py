@@ -4,6 +4,7 @@ Centralized structured logging configuration.
 import logging
 import sys
 
+
 def setup_logging():
     """Initializes logging formatting and handlers."""
     logging.basicConfig(

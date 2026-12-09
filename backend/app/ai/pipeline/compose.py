@@ -2,7 +2,7 @@
 Pipeline Step 6: LLM Prompt Composer.
 Builds the strict context-grounded LLM request containing only verified chart facts, active rules, and retrieved sources.
 """
-from typing import Dict, Any, List
+from typing import Any, Dict, List
 
 # TODO: Inject XML delimiters and strict anti-hallucination prompt constraints
 

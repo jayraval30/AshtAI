@@ -5,6 +5,7 @@ Provides swappable contract for asynchronous notifications and alerts.
 from abc import ABC, abstractmethod
 from typing import Any, Dict, Optional
 
+
 class BaseNotificationProvider(ABC):
     """Abstract base class for notification dispatchers."""
 

@@ -3,9 +3,11 @@ Subscription tiers, entitlements, and payment processing service.
 # DEFERRED: paid
 """
 import uuid
-from typing import List, Dict, Any
+from typing import Any, Dict, List
+
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.schemas.billing import PlanDto, SubscriptionCreate
 
 # DEFERRED: paid - Paid billing is deferred. Entitlements default to free tier.

@@ -7,10 +7,11 @@ Create Date: 2026-10-11
 """
 from typing import Sequence, Union
 
-from alembic import op
 import sqlalchemy as sa
-from sqlalchemy.dialects import postgresql
 from pgvector.sqlalchemy import Vector
+from sqlalchemy.dialects import postgresql
+
+from alembic import op
 from app.config import settings
 
 revision: str = '0004'
@@ -20,9 +21,23 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    # Enable pgvector and pg_trgm extensions
-    op.execute('CREATE EXTENSION IF NOT EXISTS vector;')
+    bind = op.get_bind()
+    has_pgvector = bool(
+        bind.execute(
+            sa.text("SELECT 1 FROM pg_available_extensions WHERE name = 'vector'")
+        ).scalar()
+    )
+
+    # Enable pgvector (when installed on Postgres) and pg_trgm extensions
+    if has_pgvector:
+        op.execute('CREATE EXTENSION IF NOT EXISTS vector;')
     op.execute('CREATE EXTENSION IF NOT EXISTS pg_trgm;')
+
+    embedding_col = (
+        sa.Column('embedding', Vector(settings.embedding_dim), nullable=True)
+        if has_pgvector
+        else sa.Column('embedding', postgresql.ARRAY(sa.Float()), nullable=True)
+    )
 
     op.create_table(
         'astro_rules',
@@ -64,7 +79,7 @@ def upgrade() -> None:
         sa.Column('document_id', postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column('chunk_text', sa.Text(), nullable=False),
         sa.Column('metadata', postgresql.JSONB(astext_type=sa.Text()), nullable=True),
-        sa.Column('embedding', Vector(settings.embedding_dim), nullable=True),
+        embedding_col,
         sa.Column('tsv', postgresql.TSVECTOR(), nullable=True),
         sa.ForeignKeyConstraint(['document_id'], ['knowledge_documents.id'], ondelete='CASCADE'),
         sa.PrimaryKeyConstraint('id')

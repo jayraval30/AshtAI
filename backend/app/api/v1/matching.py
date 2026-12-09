@@ -3,9 +3,10 @@ Ashtakoota Kundali matching endpoints.
 """
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.deps import get_db, get_current_user
-from app.schemas.user import UserRead
+
+from app.deps import get_current_user, get_db
 from app.schemas.matching import MatchingRequest, MatchingResponse
+from app.schemas.user import UserRead
 from app.services.matching_service import MatchingService
 
 router = APIRouter(prefix="/matching", tags=["Matching"])

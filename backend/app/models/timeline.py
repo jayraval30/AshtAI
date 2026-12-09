@@ -4,10 +4,13 @@ Timeline entries SQLAlchemy model.
 import uuid
 from datetime import date, datetime, timezone
 from typing import List
-from sqlalchemy import String, Date, Text, DateTime, ForeignKey
-from sqlalchemy.dialects.postgresql import UUID, ARRAY
+
+from sqlalchemy import Date, DateTime, ForeignKey, String, Text
+from sqlalchemy.dialects.postgresql import ARRAY, UUID
 from sqlalchemy.orm import Mapped, mapped_column
+
 from app.models.base import Base
+
 
 class TimelineEntry(Base):
     __tablename__ = "timeline_entries"

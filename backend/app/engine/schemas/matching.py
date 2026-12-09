@@ -2,8 +2,10 @@
 Pydantic schemas for Ashtakoota Kundali Matching.
 Defines input payloads for bride and groom charts, and detailed scoring response.
 """
+from typing import List, Optional
+
 from pydantic import BaseModel
-from typing import List, Dict, Any, Optional
+
 
 class MatchingRequest(BaseModel):
     groom_chart_id: str

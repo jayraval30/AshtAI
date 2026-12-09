@@ -3,8 +3,9 @@ Local Multilingual Astrological Text Embedder.
 Uses sentence-transformers to generate dense vector representations locally on CPU/GPU.
 Fully offline; supports Gujarati, Hindi, and English without any paid API keys.
 """
-from typing import List, Optional
 import logging
+from typing import List, Optional
+
 from app.config import settings
 
 logger = logging.getLogger(__name__)

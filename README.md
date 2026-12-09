@@ -36,4 +36,21 @@ Ensure Docker and Docker Compose are installed and running.
    - Backend: [http://localhost:8000/api/v1/health](http://localhost:8000/api/v1/health) or [http://localhost:8000/health](http://localhost:8000/health)
    - Frontend: [http://localhost:5173](http://localhost:5173)
 
+## Local Backend Setup & Database Migrations
+
+1. Ensure PostgreSQL is running and `DATABASE_URL` is configured in `backend/.env`.
+2. Apply database migrations from `backend/`:
+   ```bash
+   cd backend
+   alembic upgrade head
+   ```
+3. (Optional) Seed offline GeoNames city data:
+   ```bash
+   python scripts/load_places.py
+   ```
+4. Start the backend server:
+   ```bash
+   uvicorn app.main:app --reload
+   ```
+
 For detailed architectural principles and guidelines, refer to [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md).

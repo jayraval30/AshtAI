@@ -2,8 +2,10 @@
 Pydantic schemas for AI Service requests.
 Defines payloads for POST /v1/answer.
 """
+from typing import Any, Dict, Optional
+
 from pydantic import BaseModel
-from typing import Dict, Any, Optional
+
 
 class AnswerRequest(BaseModel):
     user_id: Optional[str] = None

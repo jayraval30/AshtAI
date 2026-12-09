@@ -3,11 +3,13 @@ AI Astrologer consultation and chat endpoints.
 """
 import uuid
 from typing import Any, Dict, List
-from fastapi import APIRouter, Depends, HTTPException, status
+
+from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.deps import get_db, get_current_user
-from app.schemas.user import UserRead
+
+from app.deps import get_current_user, get_db
 from app.schemas.ask import AskQuestionRequest, AskQuestionResponse
+from app.schemas.user import UserRead
 from app.services.prediction_service import PredictionService
 
 router = APIRouter(tags=["AI Astrologer"])

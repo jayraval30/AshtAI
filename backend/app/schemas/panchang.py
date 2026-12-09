@@ -3,7 +3,9 @@ Daily Panchang request and response Pydantic schemas.
 """
 from datetime import date
 from typing import Optional
+
 from pydantic import BaseModel
+
 
 class PanchangRequest(BaseModel):
     date: date

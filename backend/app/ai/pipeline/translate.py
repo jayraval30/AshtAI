@@ -3,7 +3,6 @@ Pipeline Multilingual Translation and Output Controller.
 Ensures high quality generation in English (en), Gujarati (gu), and Hindi (hi).
 Preserves standard Sanskrit technical terminology across all target languages.
 """
-from typing import Dict, Any
 
 # Sanskrit glossary mapping for technical consistency
 SANSKRIT_TERMS = ["dasha", "nakshatra", "graha", "rashi", "lagna", "bhava", "gochara"]

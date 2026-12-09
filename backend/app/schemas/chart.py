@@ -4,7 +4,9 @@ Chart snapshots and calculation request Pydantic schemas.
 import uuid
 from datetime import datetime
 from typing import Any, Dict, Optional
-from pydantic import BaseModel
+
+from pydantic import BaseModel, ConfigDict
+
 
 class ChartCalculateRequest(BaseModel):
     profile_id: uuid.UUID
@@ -19,5 +21,4 @@ class ChartSnapshotRead(BaseModel):
     chart_data: Dict[str, Any]
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

@@ -3,10 +3,11 @@ Payment gateway asynchronous webhook ingestion.
 # DEFERRED: paid
 """
 from typing import Any, Dict
+
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.deps import get_db
-from app.services.subscription_service import SubscriptionService
 
 router = APIRouter(prefix="/webhooks", tags=["Webhooks"])
 

@@ -3,24 +3,25 @@ Central API v1 router.
 Aggregates all domain routers under /api/v1.
 """
 from fastapi import APIRouter
+
 from app.api.v1 import (
-    health,
-    auth,
-    me,
-    profiles,
-    places,
-    charts,
-    timeline,
-    ask,
-    predictions,
-    journal,
-    feedback,
-    matching,
-    panchang,
-    rectification,
-    billing,
-    webhooks,
     admin,
+    ask,
+    auth,
+    billing,
+    charts,
+    feedback,
+    health,
+    journal,
+    matching,
+    me,
+    panchang,
+    places,
+    predictions,
+    profiles,
+    rectification,
+    timeline,
+    webhooks,
 )
 
 api_router = APIRouter()
@@ -30,6 +31,7 @@ api_router.include_router(health.router)
 api_router.include_router(auth.router)
 api_router.include_router(me.router)
 api_router.include_router(profiles.router)
+api_router.include_router(charts.profile_chart_router)
 api_router.include_router(places.router)
 api_router.include_router(charts.router)
 api_router.include_router(timeline.router)

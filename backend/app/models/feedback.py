@@ -4,10 +4,13 @@ Feedback and user outcome reports SQLAlchemy models.
 import uuid
 from datetime import datetime, timezone
 from typing import Optional
-from sqlalchemy import Integer, Text, DateTime, ForeignKey
+
+from sqlalchemy import DateTime, ForeignKey, Integer, Text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
+
 from app.models.base import Base
+
 
 class Feedback(Base):
     __tablename__ = "feedback"

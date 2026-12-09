@@ -2,9 +2,13 @@
 Application configuration settings powered by Pydantic Settings.
 Loads environment variables from environment or .env file with free-tier defaults.
 """
+from pathlib import Path
 from typing import List, Optional, Union
+
 from pydantic import Field, field_validator
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_BACKEND_ENV = Path(__file__).resolve().parent.parent / ".env"
 
 class Settings(BaseSettings):
     # App Information
@@ -57,8 +61,10 @@ class Settings(BaseSettings):
     # Frontend base URL for links and verification
     vite_api_base_url: str = "http://localhost:8000/api/v1"
 
-    class Config:
-        env_file = ".env"
-        extra = "ignore"
+    model_config = SettingsConfigDict(
+        env_file=(".env", str(_BACKEND_ENV)),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
 
 settings = Settings()

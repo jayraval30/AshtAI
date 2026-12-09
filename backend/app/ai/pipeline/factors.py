@@ -2,7 +2,7 @@
 Pipeline Step 3: Chart Factor Selector.
 Selects deterministic astrological factors relevant to the classified topic from the chart snapshot.
 """
-from typing import Dict, Any, List
+from typing import Any, Dict, List
 
 # TODO: Map topics to house lords, karakas, and divisional charts (e.g., Career -> 10th house, Sun, Mercury, Saturn, D10)
 

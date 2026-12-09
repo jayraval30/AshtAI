@@ -3,8 +3,8 @@ Optional Redis connection and client manager.
 Initializes Redis connection only when REDIS_URL is explicitly configured.
 Default setup runs 100% in-process without Redis.
 """
-from typing import Optional
 import logging
+
 from app.config import settings
 
 logger = logging.getLogger(__name__)

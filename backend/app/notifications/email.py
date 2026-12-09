@@ -2,8 +2,9 @@
 Free Email Notification Provider Stub.
 Dispatches transactional emails via local SMTP or logs them for local development.
 """
-from typing import Any, Dict, Optional
 import logging
+from typing import Any, Dict, Optional
+
 from app.notifications.interface import BaseNotificationProvider
 
 logger = logging.getLogger(__name__)

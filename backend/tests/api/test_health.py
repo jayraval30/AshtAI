@@ -3,6 +3,7 @@ Tests for API health check endpoints.
 """
 import pytest
 
+
 @pytest.mark.asyncio
 async def test_health_endpoint(async_client):
     """Verifies that GET /api/v1/health returns status ok."""

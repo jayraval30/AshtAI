@@ -2,8 +2,9 @@
 No-Op Notification Provider.
 Default provider for Astro Platform; silently accepts and logs notifications.
 """
-from typing import Any, Dict, Optional
 import logging
+from typing import Any, Dict, Optional
+
 from app.notifications.interface import BaseNotificationProvider
 
 logger = logging.getLogger(__name__)

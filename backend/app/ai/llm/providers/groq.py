@@ -3,9 +3,12 @@ Groq Cloud Free Hosted LLM Provider.
 Provides ultra-fast inference on open models (e.g. Llama 3) on Groq free tier.
 """
 from typing import Any, Dict, List, Optional
+
 import httpx
-from app.config import settings
+
 from app.ai.llm.providers.base import BaseLLMProvider
+from app.config import settings
+
 
 class GroqProvider(BaseLLMProvider):
     """Hosted free-tier provider using Groq Cloud API."""

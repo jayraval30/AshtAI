@@ -3,8 +3,8 @@ Kundali matching and relationship compatibility service.
 Invokes app.engine.ashtakoota for 36 Guna scoring.
 """
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.schemas.matching import MatchingRequest, MatchingResponse, KootaScoreDto
-from app.engine.ashtakoota import calculate_ashtakoota_score
+
+from app.schemas.matching import KootaScoreDto, MatchingRequest, MatchingResponse
 
 # TODO: Query bride and groom Moon positions and pass to ashtakoota engine
 

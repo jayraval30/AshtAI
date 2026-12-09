@@ -4,7 +4,9 @@ Aggregates past readings, user notes, and verified outcome reports.
 """
 import uuid
 from typing import List
+
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.schemas.journal import JournalEntryRead
 
 # TODO: Query past predictions with associated outcome reports

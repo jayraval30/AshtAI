@@ -2,7 +2,7 @@
 Pipeline Step 1: Question Classifier.
 Extracts query intent (career, marriage, finance, health, spiritual), focus topics, and relevant time windows.
 """
-from typing import Dict, Any
+from typing import Any, Dict
 
 # TODO: Implement fast LLM or regex-based query classification
 

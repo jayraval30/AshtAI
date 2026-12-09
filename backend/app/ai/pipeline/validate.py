@@ -7,7 +7,7 @@ Validates LLM output against strict quality checks:
 - Certainty boundaries (reject unhedged fatalistic claims)
 - Safety policies (no medical, legal, or mortality claims)
 """
-from typing import Dict, Any, List
+from typing import Any, Dict, List
 
 # TODO: Implement automated assertion engine on LLM output JSON
 

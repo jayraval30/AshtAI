@@ -3,8 +3,9 @@ Local Cross-Encoder and Hybrid Scoring Reranker.
 When RERANKER_ENABLED=false (default), ranks purely by combined vector and full-text score.
 When enabled, uses a local offline cross-encoder with zero external API calls.
 """
-from typing import Any, Dict, List, Optional
 import logging
+from typing import Any, Dict, List, Optional
+
 from app.config import settings
 
 logger = logging.getLogger(__name__)

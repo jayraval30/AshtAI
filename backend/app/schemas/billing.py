@@ -2,7 +2,9 @@
 Plans, subscriptions, and payment webhook Pydantic schemas.
 """
 from typing import Any, Dict, List, Optional
+
 from pydantic import BaseModel
+
 
 class PlanDto(BaseModel):
     id: str

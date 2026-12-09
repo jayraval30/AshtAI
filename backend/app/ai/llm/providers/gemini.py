@@ -3,9 +3,12 @@ Gemini Free-Tier LLM Provider.
 Interacts with Google Gemini free API tier.
 """
 from typing import Any, Dict, List, Optional
+
 import httpx
-from app.config import settings
+
 from app.ai.llm.providers.base import BaseLLMProvider
+from app.config import settings
+
 
 class GeminiProvider(BaseLLMProvider):
     """Google Gemini provider via REST API."""

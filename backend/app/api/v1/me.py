@@ -3,11 +3,12 @@ User account self-management endpoints: profile details, data export, and deleti
 """
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.deps import get_db, get_current_user
+
+from app.deps import get_current_user, get_db
 from app.schemas.user import UserRead, UserUpdate
-from app.services.user_service import UserService
-from app.services.data_export_service import DataExportService
 from app.services.account_deletion_service import AccountDeletionService
+from app.services.data_export_service import DataExportService
+from app.services.user_service import UserService
 
 router = APIRouter(prefix="/me", tags=["Me"])
 

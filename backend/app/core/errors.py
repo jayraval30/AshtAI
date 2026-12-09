@@ -2,11 +2,14 @@
 Standardized API error models and global exception handlers.
 """
 from datetime import datetime, timezone
-from typing import List, Optional, Any
+from typing import Any, List, Optional
+
 from fastapi import Request, status
-from fastapi.responses import JSONResponse
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+
 
 class ApiError(BaseModel):
     status: int
@@ -33,12 +36,13 @@ async def http_exception_handler(request: Request, exc: Exception) -> JSONRespon
 
 async def validation_exception_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
     """Handles Pydantic validation failures."""
+    status_code = getattr(status, "HTTP_422_UNPROCESSABLE_CONTENT", 422)
     error = ApiError(
-        status=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        status=status_code,
         error="ValidationError",
         message="Request validation failed.",
         path=request.url.path,
         timestamp=datetime.now(timezone.utc).isoformat(),
-        details=exc.errors()
+        details=jsonable_encoder(exc.errors()),
     )
-    return JSONResponse(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, content=error.model_dump())
+    return JSONResponse(status_code=status_code, content=error.model_dump())

@@ -3,8 +3,10 @@ Journal entry and reflection Pydantic schemas.
 """
 import uuid
 from datetime import datetime
-from typing import Any, Dict, Optional
+from typing import Optional
+
 from pydantic import BaseModel
+
 
 class JournalEntryRead(BaseModel):
     id: uuid.UUID

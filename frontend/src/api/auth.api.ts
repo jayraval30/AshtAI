@@ -1,13 +1,25 @@
 /**
- * Authentication API methods: register, login, refresh, and logout.
+ * Authentication API methods: register, login, refresh, logout, and /me.
  */
+import type { LanguageCode, TokenResponse, User } from '../types/user.ts';
 import { apiClient } from './client.ts';
 
-// TODO: Implement refresh token rotation
-
 export const authApi = {
-  login: async (credentials: any) => apiClient('/auth/login', { method: 'POST', body: JSON.stringify(credentials) }),
-  register: async (data: any) => apiClient('/auth/register', { method: 'POST', body: JSON.stringify(data) }),
-  logout: async () => apiClient('/auth/logout', { method: 'POST' }),
-  getMe: async () => apiClient('/me'),
+  login: async (credentials: { email: string; password: string }) =>
+    apiClient<TokenResponse>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(credentials),
+    }),
+  register: async (data: {
+    email: string;
+    password: string;
+    language?: LanguageCode;
+  }) =>
+    apiClient<TokenResponse>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+  logout: async () =>
+    apiClient<{ message: string }>('/auth/logout', { method: 'POST' }),
+  getMe: async () => apiClient<User>('/me'),
 };

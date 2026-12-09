@@ -5,7 +5,9 @@ Seamlessly falls back or switches to Redis when REDIS_URL is configured.
 """
 import time
 from typing import Any, Optional
+
 from cachetools import TTLCache
+
 from app.core.redis import get_redis
 
 # Default in-process TTL cache: 5000 items, default 1 hour TTL

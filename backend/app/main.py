@@ -3,16 +3,18 @@ Main FastAPI application entrypoint for Astro Platform.
 Configures lifespan events, CORS middleware, global error handling, and API routers.
 """
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.exceptions import RequestValidationError
 
-from app.config import settings
-from app.version import APP_VERSION
-from app.core.logging import setup_logging
-from app.core.errors import http_exception_handler, validation_exception_handler
-from app.core.redis import init_redis, close_redis
+from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+
 from app.api.v1.router import api_router
+from app.config import settings
+from app.core.errors import http_exception_handler, validation_exception_handler
+from app.core.logging import setup_logging
+from app.core.redis import close_redis, init_redis
+from app.version import APP_VERSION
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):

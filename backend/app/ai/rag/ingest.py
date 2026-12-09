@@ -2,7 +2,7 @@
 Knowledge Base Ingestion pipeline.
 Loads classical texts from knowledge/raw, normalizes them, and dispatches to chunker and embedder.
 """
-from typing import Dict, Any
+from typing import Any, Dict
 
 # TODO: Support markdown, txt, and structured JSON classical corpus sources
 

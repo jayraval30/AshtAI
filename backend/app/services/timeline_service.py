@@ -4,9 +4,10 @@ Filters timeline entries and dasha periods within specified date windows.
 """
 import uuid
 from typing import List
+
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.schemas.timeline import TimelineQuery, TimelineEntryRead
-from app.models.timeline import TimelineEntry
+
+from app.schemas.timeline import TimelineEntryRead, TimelineQuery
 
 # TODO: Query timeline_entries and dasha_periods models
 

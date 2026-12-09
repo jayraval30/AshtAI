@@ -8,7 +8,6 @@ import React, { useState } from 'react';
 
 export const OutcomeForm: React.FC = () => {
   const [outcome, setOutcome] = useState('');
-  const [rating, setRating] = useState(5);
 
   return (
     <form className="p-6 bg-slate-900 rounded-2xl border border-slate-800 space-y-4">

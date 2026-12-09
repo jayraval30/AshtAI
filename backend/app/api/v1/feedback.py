@@ -2,11 +2,13 @@
 User reading feedback and satisfaction ratings endpoint.
 """
 import uuid
+
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.deps import get_db, get_current_user
-from app.schemas.user import UserRead
+
+from app.deps import get_current_user, get_db
 from app.schemas.prediction import FeedbackCreate
+from app.schemas.user import UserRead
 from app.services.prediction_service import PredictionService
 
 router = APIRouter(prefix="/feedback", tags=["Feedback"])

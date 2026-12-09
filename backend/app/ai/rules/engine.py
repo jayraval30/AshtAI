@@ -2,7 +2,7 @@
 Astrological Rule Execution Engine.
 Evaluates versioned YAML rules against input chart factors, planetary dignities, and houses.
 """
-from typing import List, Dict, Any
+from typing import Any, Dict, List
 
 # TODO: Implement rule condition matching (e.g. planet == 'Jupiter' and house == 10)
 

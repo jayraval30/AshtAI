@@ -183,6 +183,11 @@ Measure separately: calculation match rate against reference charts, retrieval r
 ## 13. Build order (no time estimates)
 
 1. Engine: auth, birth profile, `app/engine`, chart UI. Gate: reference charts match.
+   **Status: Engine core implemented (v1.0.0); reference chart verification pending user data.**
+   Implemented: `ephemeris.py`, `planets.py`, `houses.py`, `nakshatra.py`, `divisional.py`,
+   `dasha_vimshottari.py`, `transits.py`, `timezone.py`, `config.py`, schemas, chart service,
+   `POST /api/v1/charts/preview` (stateless, public).
+   Stubs (planned): `panchang.py`, `ashtakoota.py`, `rectification.py`, D10.
 2. Brain: knowledge ingestion, rules, RAG, cited answers. Gate: citation and honesty bars met.
 3. MVP: timeline, three languages, free tier, small beta.
 4. Retention: Panchang alerts, journal, matching.

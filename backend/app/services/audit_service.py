@@ -4,8 +4,8 @@ Records administrative changes, rule updates, and sensitive user actions.
 """
 import uuid
 from typing import Any, Dict, Optional
+
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.models.audit import AuditLog
 
 # TODO: Save audit log entries to database
 

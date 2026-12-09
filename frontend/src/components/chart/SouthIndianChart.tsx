@@ -1,28 +1,26 @@
 /**
- * South Indian chart drawing component (fixed signs, moving houses).
+ * South Indian square chart drawing component (fixed signs, moving houses).
  */
 import React from 'react';
-import { PlanetGlyph } from './PlanetGlyph.tsx';
-
-// TODO: Map 12 fixed sign boxes with dynamic planets and Lagna marker
 
 export const SouthIndianChart: React.FC = () => {
   return (
-    <div className="w-full aspect-square max-w-md mx-auto grid grid-cols-4 grid-rows-4 border-2 border-indigo-500/60 bg-slate-950 p-1 gap-1 rounded-xl">
-      {/* 12 Outer perimeter boxes for South Indian format */}
-      <div className="border border-slate-700 p-2 flex flex-col justify-between text-xs">Pisces</div>
-      <div className="border border-slate-700 p-2 flex flex-col justify-between text-xs">Aries (Asc)</div>
-      <div className="border border-slate-700 p-2 flex flex-col justify-between text-xs">Taurus</div>
-      <div className="border border-slate-700 p-2 flex flex-col justify-between text-xs">Gemini</div>
-      <div className="border border-slate-700 p-2 flex flex-col justify-between text-xs">Aquarius</div>
-      <div className="col-span-2 row-span-2 flex items-center justify-center text-xs text-slate-500 font-semibold">South Indian Chart</div>
-      <div className="border border-slate-700 p-2 flex flex-col justify-between text-xs">Cancer</div>
-      <div className="border border-slate-700 p-2 flex flex-col justify-between text-xs">Capricorn</div>
-      <div className="border border-slate-700 p-2 flex flex-col justify-between text-xs">Leo</div>
-      <div className="border border-slate-700 p-2 flex flex-col justify-between text-xs">Sagittarius</div>
-      <div className="border border-slate-700 p-2 flex flex-col justify-between text-xs">Scorpio</div>
-      <div className="border border-slate-700 p-2 flex flex-col justify-between text-xs">Libra</div>
-      <div className="border border-slate-700 p-2 flex flex-col justify-between text-xs">Virgo</div>
+    <div className="w-full aspect-square max-w-md mx-auto grid grid-cols-4 grid-rows-4 border-2 border-indigo-500/60 bg-white dark:bg-slate-950 rounded-xl overflow-hidden text-xs">
+      <div className="border border-slate-200 dark:border-slate-800 p-2">Pisces</div>
+      <div className="border border-slate-200 dark:border-slate-800 p-2">Aries</div>
+      <div className="border border-slate-200 dark:border-slate-800 p-2">Taurus</div>
+      <div className="border border-slate-200 dark:border-slate-800 p-2">Gemini</div>
+      <div className="border border-slate-200 dark:border-slate-800 p-2">Aquarius</div>
+      <div className="col-span-2 row-span-2 flex items-center justify-center bg-slate-50 dark:bg-slate-900/50 text-slate-500 dark:text-slate-400 font-semibold">
+        D1 Rashi Chakra
+      </div>
+      <div className="border border-slate-200 dark:border-slate-800 p-2">Cancer</div>
+      <div className="border border-slate-200 dark:border-slate-800 p-2">Capricorn</div>
+      <div className="border border-slate-200 dark:border-slate-800 p-2">Leo</div>
+      <div className="border border-slate-200 dark:border-slate-800 p-2">Sagittarius</div>
+      <div className="border border-slate-200 dark:border-slate-800 p-2">Scorpio</div>
+      <div className="border border-slate-200 dark:border-slate-800 p-2">Libra</div>
+      <div className="border border-slate-200 dark:border-slate-800 p-2">Virgo</div>
     </div>
   );
 };

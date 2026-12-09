@@ -2,8 +2,10 @@
 Pydantic schemas for Evidence and Citations.
 Links predictions to exact rule IDs and classical text chunk IDs stored in PostgreSQL.
 """
+from typing import List
+
 from pydantic import BaseModel
-from typing import List, Optional
+
 
 class RuleEvidence(BaseModel):
     rule_id: str

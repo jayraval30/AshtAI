@@ -4,9 +4,12 @@ Enables 100% offline, free local execution with Ollama.
 Default provider for Astro Platform.
 """
 from typing import Any, Dict, List, Optional
+
 import httpx
-from app.config import settings
+
 from app.ai.llm.providers.base import BaseLLMProvider
+from app.config import settings
+
 
 class OllamaProvider(BaseLLMProvider):
     """Local provider using Ollama HTTP API."""

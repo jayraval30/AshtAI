@@ -4,7 +4,9 @@ Timeline entries and period filtering Pydantic schemas.
 import uuid
 from datetime import date, datetime
 from typing import List, Optional
-from pydantic import BaseModel
+
+from pydantic import BaseModel, ConfigDict
+
 
 class TimelineQuery(BaseModel):
     from_date: Optional[date] = None
@@ -19,5 +21,4 @@ class TimelineEntryRead(BaseModel):
     rule_ids: List[str]
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

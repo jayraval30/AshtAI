@@ -3,8 +3,8 @@ Account deletion service (GDPR right-to-erasure compliance).
 Handles complete cascading erasure of birth data, chat logs, and profile records.
 """
 import uuid
+
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.models.user import User
 
 # TODO: Cascade purge user records and invalidate sessions in Redis
 

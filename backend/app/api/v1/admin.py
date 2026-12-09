@@ -3,8 +3,10 @@ Administrative endpoints for managing astrological rules and knowledge documents
 Requires admin role.
 """
 from typing import Any, Dict, List
-from fastapi import APIRouter, Depends, Body
+
+from fastapi import APIRouter, Body, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.deps import get_db, require_admin
 from app.schemas.user import UserRead
 from app.services.audit_service import AuditService

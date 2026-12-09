@@ -3,7 +3,6 @@ Vedic daily almanac (Panchang) service.
 Invokes app.engine.panchang for Tithi, Vara, Nakshatra, Yoga, and Karana.
 """
 from app.schemas.panchang import PanchangRequest, PanchangResponse
-from app.engine.panchang import compute_panchang_limbs
 
 # TODO: Query accurate planetary ephemeris for sunrise time and lunar day calculations
 

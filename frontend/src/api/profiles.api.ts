@@ -1,15 +1,28 @@
 /**
- * Birth profiles API methods: CRUD and place searching.
+ * Birth profiles and offline place search API methods.
  */
+import type {
+  BirthProfile,
+  BirthProfileInput,
+  PlaceResult,
+} from '../types/user.ts';
 import { apiClient } from './client.ts';
 
-// TODO: Connect with ProfileService backend endpoints
-
 export const profilesApi = {
-  list: async () => apiClient('/profiles'),
-  get: async (id: string) => apiClient(`/profiles/${id}`),
-  create: async (profile: any) => apiClient('/profiles', { method: 'POST', body: JSON.stringify(profile) }),
-  update: async (id: string, updates: any) => apiClient(`/profiles/${id}`, { method: 'PATCH', body: JSON.stringify(updates) }),
-  delete: async (id: string) => apiClient(`/profiles/${id}`, { method: 'DELETE' }),
-  searchPlaces: async (q: string) => apiClient(`/places/search?q=${encodeURIComponent(q)}`),
+  list: async () => apiClient<BirthProfile[]>('/profiles'),
+  get: async (id: string) => apiClient<BirthProfile>(`/profiles/${id}`),
+  create: async (profile: BirthProfileInput) =>
+    apiClient<BirthProfile>('/profiles', {
+      method: 'POST',
+      body: JSON.stringify(profile),
+    }),
+  update: async (id: string, updates: Partial<BirthProfileInput>) =>
+    apiClient<BirthProfile>(`/profiles/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(updates),
+    }),
+  delete: async (id: string) =>
+    apiClient<{ message: string }>(`/profiles/${id}`, { method: 'DELETE' }),
+  searchPlaces: async (q: string) =>
+    apiClient<PlaceResult[]>(`/places?q=${encodeURIComponent(q)}`),
 };

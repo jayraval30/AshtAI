@@ -5,10 +5,13 @@ import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Optional
-from sqlalchemy import String, Integer, Numeric, DateTime, ForeignKey
+
+from sqlalchemy import DateTime, ForeignKey, Integer, Numeric, String
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
+
 from app.models.base import Base
+
 
 class Subscription(Base):
     __tablename__ = "subscriptions"

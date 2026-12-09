@@ -2,8 +2,10 @@
 Pydantic schemas for AI Service responses.
 Defines response fields: interpretation, time_period, supporting_rules, sources, limitations, follow_up_questions, confidence_notes.
 """
+from typing import List
+
 from pydantic import BaseModel
-from typing import List, Optional
+
 
 class AnswerResponse(BaseModel):
     interpretation: str

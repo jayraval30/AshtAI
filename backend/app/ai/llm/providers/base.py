@@ -5,6 +5,7 @@ Provides standardized contract for all free and local providers.
 from abc import ABC, abstractmethod
 from typing import Any, Dict, List, Optional
 
+
 class BaseLLMProvider(ABC):
     """Abstract base class for all LLM providers."""
 

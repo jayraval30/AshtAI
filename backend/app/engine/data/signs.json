@@ -1,14 +1,14 @@
 [
-  {"id": 1, "name": "Aries", "sanskrit": "Mesha", "lord": "Mars", "element": "Fire"},
-  {"id": 2, "name": "Taurus", "sanskrit": "Vrishabha", "lord": "Venus", "element": "Earth"},
-  {"id": 3, "name": "Gemini", "sanskrit": "Mithuna", "lord": "Mercury", "element": "Air"},
-  {"id": 4, "name": "Cancer", "sanskrit": "Karka", "lord": "Moon", "element": "Water"},
-  {"id": 5, "name": "Leo", "sanskrit": "Simha", "lord": "Sun", "element": "Fire"},
-  {"id": 6, "name": "Virgo", "sanskrit": "Kanya", "lord": "Mercury", "element": "Earth"},
-  {"id": 7, "name": "Libra", "sanskrit": "Tula", "lord": "Venus", "element": "Air"},
-  {"id": 8, "name": "Scorpio", "sanskrit": "Vrischika", "lord": "Mars", "element": "Water"},
-  {"id": 9, "name": "Sagittarius", "sanskrit": "Dhanu", "lord": "Jupiter", "element": "Fire"},
-  {"id": 10, "name": "Capricorn", "sanskrit": "Makara", "lord": "Saturn", "element": "Earth"},
-  {"id": 11, "name": "Aquarius", "sanskrit": "Kumbha", "lord": "Saturn", "element": "Air"},
-  {"id": 12, "name": "Pisces", "sanskrit": "Meena", "lord": "Jupiter", "element": "Water"}
+  {"id": 1, "name": "Aries",       "name_sa": "Mesha",     "name_gu": "મેષ",     "name_hi": "मेष",     "lord": "Mars",    "element": "Fire",  "quality": "Movable"},
+  {"id": 2, "name": "Taurus",      "name_sa": "Vrishabha", "name_gu": "વૃષભ",    "name_hi": "वृषभ",    "lord": "Venus",   "element": "Earth", "quality": "Fixed"},
+  {"id": 3, "name": "Gemini",      "name_sa": "Mithuna",   "name_gu": "મિથુન",   "name_hi": "मिथुन",   "lord": "Mercury", "element": "Air",   "quality": "Dual"},
+  {"id": 4, "name": "Cancer",      "name_sa": "Karka",     "name_gu": "કર્ક",    "name_hi": "कर्क",    "lord": "Moon",    "element": "Water", "quality": "Movable"},
+  {"id": 5, "name": "Leo",         "name_sa": "Simha",     "name_gu": "સિંહ",    "name_hi": "सिंह",    "lord": "Sun",     "element": "Fire",  "quality": "Fixed"},
+  {"id": 6, "name": "Virgo",       "name_sa": "Kanya",     "name_gu": "કન્યા",   "name_hi": "कन्या",   "lord": "Mercury", "element": "Earth", "quality": "Dual"},
+  {"id": 7, "name": "Libra",       "name_sa": "Tula",      "name_gu": "તુલા",    "name_hi": "तुला",    "lord": "Venus",   "element": "Air",   "quality": "Movable"},
+  {"id": 8, "name": "Scorpio",     "name_sa": "Vrischika", "name_gu": "વૃશ્ચિક", "name_hi": "वृश्चिक", "lord": "Mars",    "element": "Water", "quality": "Fixed"},
+  {"id": 9, "name": "Sagittarius", "name_sa": "Dhanu",     "name_gu": "ધનુ",     "name_hi": "धनु",     "lord": "Jupiter", "element": "Fire",  "quality": "Dual"},
+  {"id": 10,"name": "Capricorn",   "name_sa": "Makara",    "name_gu": "મકર",     "name_hi": "मकर",     "lord": "Saturn",  "element": "Earth", "quality": "Movable"},
+  {"id": 11,"name": "Aquarius",    "name_sa": "Kumbha",    "name_gu": "કુંભ",    "name_hi": "कुंभ",    "lord": "Saturn",  "element": "Air",   "quality": "Fixed"},
+  {"id": 12,"name": "Pisces",      "name_sa": "Meena",     "name_gu": "મીન",     "name_hi": "मीन",     "lord": "Jupiter", "element": "Water", "quality": "Dual"}
 ]

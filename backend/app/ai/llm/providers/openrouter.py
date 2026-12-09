@@ -3,9 +3,12 @@ OpenRouter Free-Tier LLM Provider.
 Routes requests to free open models hosted on OpenRouter.
 """
 from typing import Any, Dict, List, Optional
+
 import httpx
-from app.config import settings
+
 from app.ai.llm.providers.base import BaseLLMProvider
+from app.config import settings
+
 
 class OpenRouterProvider(BaseLLMProvider):
     """OpenRouter provider supporting free community models."""

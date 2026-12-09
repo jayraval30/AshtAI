@@ -2,7 +2,7 @@
 Hybrid Knowledge Retriever.
 Combines pgvector cosine similarity search, PostgreSQL full-text search (`tsvector`), and metadata filtering.
 """
-from typing import List, Dict, Any, Optional
+from typing import Any, Dict, List, Optional
 
 # TODO: Implement reciprocal rank fusion (RRF) between vector search and tsvector BM25
 

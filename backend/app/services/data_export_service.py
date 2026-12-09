@@ -4,6 +4,7 @@ Assembles all birth profiles, chart snapshots, questions, and feedback.
 """
 import uuid
 from typing import Any, Dict
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
 # TODO: Query all user-linked entities and compile encrypted JSON bundle

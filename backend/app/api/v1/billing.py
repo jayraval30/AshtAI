@@ -3,11 +3,13 @@ Subscription plans and checkout endpoints.
 # DEFERRED: paid
 """
 from typing import Any, Dict, List
-from fastapi import APIRouter, Depends, HTTPException, status
+
+from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.deps import get_db, get_current_user
-from app.schemas.user import UserRead
+
+from app.deps import get_current_user, get_db
 from app.schemas.billing import PlanDto, SubscriptionCreate
+from app.schemas.user import UserRead
 from app.services.subscription_service import SubscriptionService
 
 router = APIRouter(tags=["Billing"])

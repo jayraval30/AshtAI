@@ -2,9 +2,11 @@
 Free Telegram Bot Notification Provider Stub.
 Dispatches alert digests via Telegram Bot API with zero service costs.
 """
-from typing import Any, Dict, Optional
 import logging
+from typing import Any, Dict, Optional
+
 import httpx
+
 from app.notifications.interface import BaseNotificationProvider
 
 logger = logging.getLogger(__name__)

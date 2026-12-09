@@ -7,11 +7,12 @@ Executes the full pipeline:
 """
 import uuid
 from typing import List, Optional
+
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.schemas.ask import AskQuestionRequest, AskQuestionResponse
-from app.schemas.prediction import PredictionRead, FeedbackCreate, OutcomeReportCreate
-from app.models.prediction import Prediction, PredictionEvidence, Feedback, OutcomeReport
+
 from app.ai.pipeline.orchestrator import PipelineOrchestrator
+from app.schemas.ask import AskQuestionRequest, AskQuestionResponse
+from app.schemas.prediction import FeedbackCreate, OutcomeReportCreate, PredictionRead
 
 # TODO: Connect with app.engine and app.ai pipeline components
 

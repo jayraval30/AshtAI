@@ -3,8 +3,10 @@ Prediction records, feedback, and outcome reporting Pydantic schemas.
 """
 import uuid
 from datetime import datetime
-from typing import Any, Dict, List, Optional
-from pydantic import BaseModel, Field
+from typing import Any, Dict, Optional
+
+from pydantic import BaseModel, ConfigDict, Field
+
 
 class PredictionRead(BaseModel):
     id: uuid.UUID
@@ -14,8 +16,7 @@ class PredictionRead(BaseModel):
     answer_json: Dict[str, Any]
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class FeedbackCreate(BaseModel):
     rating: int = Field(ge=1, le=5)

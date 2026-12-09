@@ -2,9 +2,7 @@
 YAML Rule Loader.
 Discovers, validates, and loads versioned YAML rule files from rules/ directory.
 """
-import yaml
-from pathlib import Path
-from typing import List, Dict, Any
+from typing import Any, Dict, List
 
 # TODO: Add schema validation before registering loaded rules
 

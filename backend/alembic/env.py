@@ -3,26 +3,28 @@ import os
 import sys
 from logging.config import fileConfig
 
-from alembic import context
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
+from alembic import context
+
 # Append current directory so app imports succeed
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
-from app.config import settings
-from app.models.base import Base
 # Import all models to ensure they register on Base.metadata
-import app.models.user
-import app.models.birth_profile
-import app.models.chart
-import app.models.timeline
-import app.models.rules_knowledge
-import app.models.prediction
-import app.models.feedback
-import app.models.subscription
-import app.models.audit
+import app.models.audit  # noqa: E402, F401
+import app.models.birth_profile  # noqa: E402, F401
+import app.models.chart  # noqa: E402, F401
+import app.models.feedback  # noqa: E402, F401
+import app.models.place  # noqa: E402, F401
+import app.models.prediction  # noqa: E402, F401
+import app.models.rules_knowledge  # noqa: E402, F401
+import app.models.subscription  # noqa: E402, F401
+import app.models.timeline  # noqa: E402, F401
+import app.models.user  # noqa: E402, F401
+from app.config import settings  # noqa: E402
+from app.models.base import Base  # noqa: E402
 
 config = context.config
 
@@ -73,7 +75,7 @@ def run_migrations_online() -> None:
     """Run migrations in 'online' mode."""
     asyncio.run(run_async_migrations())
 
-if context.is_offline():
+if context.is_offline_mode():
     run_migrations_offline()
 else:
     run_migrations_online()

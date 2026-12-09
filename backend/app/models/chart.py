@@ -4,10 +4,13 @@ Chart snapshots, engine versions, and dasha periods SQLAlchemy models.
 import uuid
 from datetime import date, datetime, timezone
 from typing import Any, Dict, Optional
-from sqlalchemy import String, Integer, Date, DateTime, ForeignKey
-from sqlalchemy.dialects.postgresql import UUID, JSONB
+
+from sqlalchemy import Date, DateTime, ForeignKey, Integer, String
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app.models.base import Base
+
 
 class CalcSettings(Base):
     __tablename__ = "calc_settings"
