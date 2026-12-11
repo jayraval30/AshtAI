@@ -9,6 +9,7 @@ import { useAuth } from './features/auth/useAuth.ts';
 import { BirthChartPage } from './features/birth-chart/BirthChartPage.tsx';
 import { NewProfilePage } from './features/birth-chart/NewProfilePage.tsx';
 import { DashboardPage } from './features/dashboard/DashboardPage.tsx';
+import { PanchangPage } from './features/panchang/PanchangPage.tsx';
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({
   children,
@@ -102,6 +103,7 @@ export default function App() {
                   </ProtectedRoute>
                 }
               />
+              <Route path="/panchang" element={<PanchangPage />} />
               <Route path="*" element={<HomeRedirect />} />
             </Routes>
           </AppShell>

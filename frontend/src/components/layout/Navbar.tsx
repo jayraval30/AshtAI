@@ -4,7 +4,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Compass, LogOut, Menu, Moon, Plus, Sun, X } from 'lucide-react';
+import { Calendar, Compass, LogOut, Menu, Moon, Plus, Sun, X } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext.tsx';
 import { useAuth } from '../../features/auth/useAuth.ts';
 
@@ -69,9 +69,31 @@ export const Navbar: React.FC = () => {
                 <Plus className="w-4 h-4" />
                 {t('nav_new_profile')}
               </Link>
+              <Link
+                to="/panchang"
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                  location.pathname === '/panchang'
+                    ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                }`}
+              >
+                <Calendar className="w-4 h-4" />
+                {t('nav_panchang')}
+              </Link>
             </>
           ) : (
             <>
+              <Link
+                to="/panchang"
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                  location.pathname === '/panchang'
+                    ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                }`}
+              >
+                <Calendar className="w-4 h-4" />
+                {t('nav_panchang')}
+              </Link>
               <Link
                 to="/login"
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
@@ -176,9 +198,23 @@ export const Navbar: React.FC = () => {
               >
                 {t('nav_new_profile')}
               </Link>
+              <Link
+                to="/panchang"
+                onClick={() => setMobileOpen(false)}
+                className="px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+              >
+                {t('nav_panchang')}
+              </Link>
             </div>
           ) : (
             <div className="flex flex-col space-y-1">
+              <Link
+                to="/panchang"
+                onClick={() => setMobileOpen(false)}
+                className="px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+              >
+                {t('nav_panchang')}
+              </Link>
               <Link
                 to="/login"
                 onClick={() => setMobileOpen(false)}

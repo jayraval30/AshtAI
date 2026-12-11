@@ -3,8 +3,10 @@ Offline GeoNames Place Search Service.
 Resolves city names to geographic coordinates (latitude, longitude) and IANA timezones
 using offline GeoNames records and timezonefinder, with zero paid APIs.
 """
+import re
 from typing import Any, Dict, List, Optional
 
+from fastapi import HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -29,10 +31,17 @@ def resolve_timezone(lat: float, lon: float, fallback: str = "UTC") -> str:
 
 
 class PlaceOut(BaseModel):
+    id: str = ""
     name: str
     lat: float
     lon: float
     timezone: str
+
+
+def _slugify_place(name: str, country: str = "") -> str:
+    raw = f"{name}-{country}".strip().lower() if country else name.strip().lower()
+    slug = re.sub(r"[^a-z0-9]+", "-", raw).strip("-")
+    return f"offline:{slug}"
 
 
 # Embedded offline GeoNames city catalog (India + major world cities)
@@ -146,6 +155,7 @@ class PlaceService:
             lat: float,
             lon: float,
             fallback_tz: str,
+            place_id: Optional[str] = None,
         ) -> None:
             display_name = _format_display_name(city_name, state, country)
             dedup_key = (display_name.lower(), round(lat, 2), round(lon, 2))
@@ -153,7 +163,8 @@ class PlaceService:
                 return
             seen_keys.add(dedup_key)
             tz = resolve_timezone(lat, lon, fallback=fallback_tz)
-            results.append(PlaceOut(name=display_name, lat=lat, lon=lon, timezone=tz))
+            pid = place_id or _slugify_place(city_name, country)
+            results.append(PlaceOut(id=pid, name=display_name, lat=lat, lon=lon, timezone=tz))
 
         # 1. Query PostgreSQL 'places' table if DB session is available
         if self.db is not None:
@@ -179,7 +190,9 @@ class PlaceService:
                     ),
                 )
                 for r in rows_sorted:
-                    _add_candidate(r.name, r.state, r.country, r.lat, r.long, r.timezone)
+                    _add_candidate(
+                        r.name, r.state, r.country, r.lat, r.long, r.timezone, place_id=str(r.id)
+                    )
                     if len(results) >= limit:
                         return results
             except Exception:
@@ -207,3 +220,59 @@ class PlaceService:
                 break
 
         return results[:limit]
+
+    async def resolve_place(
+        self,
+        place_id: Optional[str] = None,
+        place_query: Optional[str] = None,
+    ) -> PlaceOut:
+        """Resolves a DB integer place_id, offline slug (e.g. 'offline:ahmedabad-india'), or city query."""
+        if place_id:
+            cleaned_id = place_id.strip()
+            if cleaned_id.isdigit() and self.db is not None:
+                row = (
+                    await self.db.execute(select(Place).where(Place.id == int(cleaned_id)))
+                ).scalar_one_or_none()
+                if row:
+                    tz = resolve_timezone(row.lat, row.long, fallback=row.timezone)
+                    return PlaceOut(
+                        id=str(row.id),
+                        name=_format_display_name(row.name, row.state, row.country),
+                        lat=row.lat,
+                        lon=row.long,
+                        timezone=tz,
+                    )
+
+            for item in DEFAULT_OFFLINE_PLACES:
+                full_slug = _slugify_place(item["name"], item["country"])
+                short_slug = _slugify_place(item["name"])
+                if cleaned_id.lower() in (
+                    full_slug,
+                    short_slug,
+                    item["name"].lower(),
+                ):
+                    tz = resolve_timezone(item["lat"], item["long"], fallback=item["timezone"])
+                    return PlaceOut(
+                        id=full_slug,
+                        name=_format_display_name(item["name"], item.get("state"), item["country"]),
+                        lat=item["lat"],
+                        lon=item["long"],
+                        timezone=tz,
+                    )
+
+            matches = await self.search_places(cleaned_id, limit=1)
+            if matches:
+                return matches[0]
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Place '{place_id}' not found.",
+            )
+
+        query = (place_query or "Ahmedabad").strip()
+        matches = await self.search_places(query, limit=1)
+        if matches:
+            return matches[0]
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Place '{query}' not found.",
+        )

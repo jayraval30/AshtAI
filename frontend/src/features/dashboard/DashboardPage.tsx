@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { Calendar, Clock, Compass, MapPin, Plus, Trash2, User } from 'lucide-react';
 import { profilesApi } from '../../api/profiles.api.ts';
 import type { BirthProfile } from '../../types/user.ts';
+import { TodayInsights } from './TodayInsights.tsx';
 
 export const DashboardPage: React.FC = () => {
   const { t } = useTranslation();
@@ -71,6 +72,9 @@ export const DashboardPage: React.FC = () => {
           {error}
         </div>
       )}
+
+      {/* Today's Panchang + Daily Reading */}
+      <TodayInsights profiles={profiles} />
 
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

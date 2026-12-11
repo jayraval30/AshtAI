@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 
 from alembic import command
 from app.config import settings
+from app.core.cache import _expiry_tracker, _memory_cache
 from app.core.rate_limit import _memory_counters
 from app.deps import get_db
 from app.main import app
@@ -89,15 +90,19 @@ async def clean_test_tables(request) -> AsyncGenerator[None, None]:
         return
 
     _memory_counters.clear()
+    _memory_cache.clear()
+    _expiry_tracker.clear()
     async with test_engine.begin() as conn:
         await conn.execute(
             text(
-                "TRUNCATE TABLE chart_readings, dasha_periods, chart_snapshots, calc_settings, "
+                "TRUNCATE TABLE daily_readings, chart_readings, dasha_periods, chart_snapshots, calc_settings, "
                 "birth_profiles, refresh_tokens, users, places RESTART IDENTITY CASCADE"
             )
         )
     yield
     _memory_counters.clear()
+    _memory_cache.clear()
+    _expiry_tracker.clear()
 
 
 @pytest_asyncio.fixture
