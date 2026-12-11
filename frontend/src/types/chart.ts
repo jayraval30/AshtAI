@@ -33,6 +33,8 @@ export interface PlanetOut {
   retrograde: boolean;
   speed: number;
   house: number;
+  dignity?: string | null;
+  combust?: boolean;
 }
 
 export interface HouseOut {
@@ -51,6 +53,30 @@ export interface DivisionalBodyOut {
   d9_sign_index: number;
   d9_sign: string;
   d9_sign_sa: string;
+}
+
+export interface VargaBodyOut {
+  name: string;
+  sign_index: number;
+  sign: string;
+  sign_sa: string;
+  house: number;
+}
+
+export interface VargaChartOut {
+  code: string;
+  name: string;
+  ascendant_sign_index: number;
+  ascendant_sign: string;
+  houses: HouseOut[];
+  bodies: Record<string, VargaBodyOut>;
+}
+
+export interface VargasResponse {
+  profile_id: string;
+  chart_snapshot_id: string;
+  engine_version: string;
+  vargas: Record<string, VargaChartOut>;
 }
 
 export interface DashaPeriodOut {
@@ -87,6 +113,7 @@ export interface ChartResult {
   houses: HouseOut[];
   d1: Record<string, DivisionalBodyOut>;
   d9: Record<string, DivisionalBodyOut>;
+  vargas?: Record<string, VargaChartOut>;
   dasha: DashaSummaryOut;
   houses_reliability: 'high' | 'medium' | 'low';
   d9_reliability: 'high' | 'medium' | 'low';

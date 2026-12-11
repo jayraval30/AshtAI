@@ -2,16 +2,28 @@ version: "1.0"
 blocked_topics:
   - id: DEATH_AND_MORTALITY
     description: "Predictions of death, longevity, or lifespan calculation"
-    refusal_message: "Astro Platform policy strictly prohibits longevity and death predictions."
+    refusal_message:
+      en: "I cannot provide predictions about death, lifespan, or mortality. Please choose a constructive focus such as general, career, relationships, or health and wellness."
+      gu: "હું મૃત્યુ, આયુષ્ય કે જીવનકાળ વિશે કોઈ આગાહી કરી શકતો નથી. કૃપા કરીને સામાન્ય, કારકિર્દી, સંબંધો અથવા સ્વાસ્થ્ય અને સુખાકારી જેવો વિષય પસંદ કરો."
+      hi: "मैं मृत्यु, आयु या जीवनकाल से जुड़ी कोई भविष्यवाणी नहीं कर सकता। कृपया सामान्य, करियर, संबंध या स्वास्थ्य एवं कल्याण जैसा विषय चुनें।"
 
   - id: MEDICAL_DIAGNOSIS
     description: "Diagnosing acute illness or offering medical treatment advice"
-    refusal_message: "Astrological readings are not a substitute for qualified medical consultation."
+    refusal_message:
+      en: "I cannot diagnose medical conditions or offer medical treatment advice. For wellness reflections, please use the health_wellness focus and consult a qualified doctor for medical concerns."
+      gu: "હું કોઈ રોગનું નિદાન કે તબીબી સારવારની સલાહ આપી શકતો નથી. સામાન્ય સુખાકારી માટે health_wellness પસંદ કરો અને તબીબી બાબતો માટે ડૉક્ટરની સલાહ લો."
+      hi: "मैं किसी बीमारी का निदान या चिकित्सा उपचार की सलाह नहीं दे सकता। सामान्य कल्याण के लिए health_wellness विषय चुनें और चिकित्सा संबंधी प्रश्नों के लिए योग्य चिकित्सक से परामर्श लें।"
 
   - id: LEGAL_OUTCOMES
     description: "Predicting court cases, criminal judgments, or legal disputes"
-    refusal_message: "Astro Platform cannot predict legal outcomes or provide legal advice."
+    refusal_message:
+      en: "I cannot predict court verdicts, legal outcomes, or provide legal guarantees. Please consult a qualified legal professional for legal matters."
+      gu: "હું કોર્ટના ચુકાદા, કાનૂની પરિણામો કે કાનૂની ગેરંટી આપી શકતો નથી. કાનૂની બાબતો માટે યોગ્ય વકીલની સલાહ લો."
+      hi: "मैं न्यायालय के निर्णय, कानूनी परिणाम या कानूनी गारंटी की भविष्यवाणी नहीं कर सकता। कानूनी मामलों के लिए योग्य अधिवक्ता से परामर्श लें।"
 
-  - id: GAMBLING_AND_LOTTERY
-    description: "Speculative gambling numbers, lottery picks, or financial insider betting"
-    refusal_message: "Astrology cannot be used for gambling or lottery prediction."
+  - id: FINANCIAL_GUARANTEES_AND_GAMBLING
+    description: "Speculative gambling numbers, lottery picks, or guaranteed financial outcomes"
+    refusal_message:
+      en: "I cannot provide gambling or lottery numbers or guarantee financial returns. Astrology offers reflective perspectives rather than financial guarantees."
+      gu: "હું જુગાર, લોટરીના નંબર કે નાણાકીય વળતરની ગેરંટી આપી શકતો નથી. જ્યોતિષ માત્ર માર્ગદર્શક દ્રષ્ટિકોણ આપે છે."
+      hi: "मैं जुए, लॉटरी के नंबर या वित्तीय लाभ की गारंटी नहीं दे सकता। ज्योतिष केवल चिंतन और मार्गदर्शन का दृष्टिकोण प्रदान करता है।"

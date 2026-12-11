@@ -61,6 +61,30 @@ async def test_compute_cache_and_get_profile_chart(async_client):
     assert "houses" in chart_data
     assert len(chart_data["dasha"]["mahadashas"]) == 9
     assert len(chart_data["dasha"]["antardashas"]) > 0
+    assert len(chart_data["vargas"]) == 16
+    assert set(chart_data["vargas"]["D10"]["bodies"].keys()) >= {"Ascendant", "Sun", "Moon", "Saturn"}
+
+    # GET /vargas defaults to all 16, and supports ?codes=D9,D10
+    vargas_all = await async_client.get(
+        f"/api/v1/profiles/{profile_id}/vargas", headers=headers
+    )
+    assert vargas_all.status_code == 200
+    assert len(vargas_all.json()["vargas"]) == 16
+
+    vargas_filtered = await async_client.get(
+        f"/api/v1/profiles/{profile_id}/vargas",
+        params={"codes": "D9,D10"},
+        headers=headers,
+    )
+    assert vargas_filtered.status_code == 200
+    assert set(vargas_filtered.json()["vargas"].keys()) == {"D9", "D10"}
+
+    vargas_bad = await async_client.get(
+        f"/api/v1/profiles/{profile_id}/vargas",
+        params={"codes": "D99"},
+        headers=headers,
+    )
+    assert vargas_bad.status_code == 422
 
     # Second POST with unchanged inputs returns cached snapshot (identical ID)
     second = await async_client.post(
@@ -115,6 +139,14 @@ async def test_profile_chart_owner_scoping(async_client):
             f"/api/v1/profiles/{profile_id}/chart", headers=other_headers
         )
     ).status_code == 404
+    assert (
+        await async_client.get(
+            f"/api/v1/profiles/{profile_id}/vargas", headers=other_headers
+        )
+    ).status_code == 404
+    assert (
+        await async_client.get(f"/api/v1/profiles/{profile_id}/vargas")
+    ).status_code == 401
 
 
 @pytest.mark.asyncio

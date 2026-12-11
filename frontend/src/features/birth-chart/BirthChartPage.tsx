@@ -15,8 +15,14 @@ import {
   getPlanetName,
   getSignLabel,
 } from '../../lib/astroLocale.ts';
-import type { ChartSnapshot, PlanetOut } from '../../types/chart.ts';
+import {
+  SHODASHVARGA_LIST,
+  getVargaMeta,
+  type VargaCode,
+} from '../../lib/vargaMeta.ts';
+import type { ChartSnapshot, PlanetOut, VargaChartOut } from '../../types/chart.ts';
 import type { BirthProfile } from '../../types/user.ts';
+import { ChartReadingCard } from './ChartReadingCard.tsx';
 import { DashaTable } from './DashaTable.tsx';
 
 const PLANET_DISPLAY_ORDER = [
@@ -38,6 +44,8 @@ export const BirthChartPage: React.FC = () => {
 
   const [profile, setProfile] = useState<BirthProfile | null>(null);
   const [snapshot, setSnapshot] = useState<ChartSnapshot | null>(null);
+  const [vargasMap, setVargasMap] = useState<Record<string, VargaChartOut>>({});
+  const [selectedVarga, setSelectedVarga] = useState<VargaCode>('D1');
   const [selectedHouse, setSelectedHouse] = useState<number>(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -48,11 +56,16 @@ export const BirthChartPage: React.FC = () => {
     setLoading(true);
     setError(null);
 
-    Promise.all([profilesApi.get(id), chartsApi.computeForProfile(id)])
-      .then(([prof, snap]) => {
+    Promise.all([
+      profilesApi.get(id),
+      chartsApi.computeForProfile(id),
+      chartsApi.getVargas(id).catch(() => null),
+    ])
+      .then(([prof, snap, vargasResp]) => {
         if (!cancelled) {
           setProfile(prof);
           setSnapshot(snap);
+          setVargasMap(vargasResp?.vargas || snap.chart_data.vargas || {});
         }
       })
       .catch((err) => {
@@ -105,8 +118,37 @@ export const BirthChartPage: React.FC = () => {
     (name) => chart.planets[name]
   ).filter((p): p is PlanetOut => Boolean(p));
 
-  const selectedHouseObj = chart.houses.find((h) => h.house === selectedHouse);
-  const planetsInSelectedHouse = orderedPlanets.filter(
+  const activeVargaChart = vargasMap[selectedVarga];
+  const isD1 = selectedVarga === 'D1' || !activeVargaChart;
+  const activeVargaMeta = getVargaMeta(selectedVarga, lang);
+
+  const displayedHouses = isD1 ? chart.houses : activeVargaChart.houses;
+  const displayedPlanetsMap: Record<string, PlanetOut> = isD1
+    ? chart.planets
+    : Object.fromEntries(
+        PLANET_DISPLAY_ORDER.map((pname) => {
+          const body = activeVargaChart.bodies[pname];
+          const base = chart.planets[pname];
+          if (!body || !base) return null;
+          return [
+            pname,
+            {
+              ...base,
+              sign_index: body.sign_index,
+              sign: body.sign,
+              sign_sa: body.sign_sa,
+              house: body.house,
+            },
+          ];
+        }).filter((entry): entry is [string, PlanetOut] => entry !== null)
+      );
+
+  const displayedOrderedPlanets: PlanetOut[] = PLANET_DISPLAY_ORDER.map(
+    (name) => displayedPlanetsMap[name]
+  ).filter((p): p is PlanetOut => Boolean(p));
+
+  const selectedHouseObj = displayedHouses.find((h) => h.house === selectedHouse);
+  const planetsInSelectedHouse = displayedOrderedPlanets.filter(
     (p) => p.house === selectedHouse
   );
 
@@ -188,12 +230,84 @@ export const BirthChartPage: React.FC = () => {
         </div>
       )}
 
-      {/* D1 Chart + Planets Table */}
+      {/* Varga Selector (Shodashvarga: 16 Divisional Charts) */}
+      <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              {t('varga_selector_title')}
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <strong className="text-indigo-600 dark:text-indigo-400">
+                {selectedVarga} · {activeVargaMeta.name}
+              </strong>{' '}
+              — {activeVargaMeta.purpose}
+              {!isD1 && activeVargaChart && (
+                <span className="ml-2 text-amber-700 dark:text-amber-300 font-medium">
+                  ({t('chart_ascendant')}: {activeVargaChart.ascendant_sign_index + 1}.{' '}
+                  {getSignLabel(activeVargaChart.ascendant_sign_index, lang)})
+                </span>
+              )}
+            </p>
+          </div>
+
+          <div className="shrink-0">
+            <label htmlFor="varga-select" className="sr-only">
+              {t('varga_selector_title')}
+            </label>
+            <select
+              id="varga-select"
+              value={selectedVarga}
+              onChange={(e) => {
+                setSelectedVarga(e.target.value as VargaCode);
+                setSelectedHouse(1);
+              }}
+              className="w-full md:w-80 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            >
+              {SHODASHVARGA_LIST.map((v) => {
+                const meta = getVargaMeta(v.code, lang);
+                return (
+                  <option key={v.code} value={v.code}>
+                    {v.code} — {meta.name} ({meta.purpose})
+                  </option>
+                );
+              })}
+            </select>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('varga_selector_title')}>
+          {SHODASHVARGA_LIST.map((v) => {
+            const meta = getVargaMeta(v.code, lang);
+            const active = selectedVarga === v.code;
+            return (
+              <button
+                key={v.code}
+                type="button"
+                title={`${v.code} ${meta.name}: ${meta.purpose}`}
+                onClick={() => {
+                  setSelectedVarga(v.code);
+                  setSelectedHouse(1);
+                }}
+                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors border ${
+                  active
+                    ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
+                    : 'bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-400'
+                }`}
+              >
+                {v.code}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Divisional North Indian Chart + Planets Table */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-5 p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
           <div>
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-              {t('chart_d1_heading')}
+              {selectedVarga} · {activeVargaMeta.name}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               {t('chart_d1_hint')}
@@ -201,8 +315,8 @@ export const BirthChartPage: React.FC = () => {
           </div>
 
           <NorthIndianChart
-            houses={chart.houses}
-            planets={chart.planets}
+            houses={displayedHouses}
+            planets={displayedPlanetsMap}
             selectedHouse={selectedHouse}
             onSelectHouse={setSelectedHouse}
           />
@@ -234,10 +348,21 @@ export const BirthChartPage: React.FC = () => {
 
         {/* Planets Table */}
         <div className="lg:col-span-7 p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-            {t('chart_planets_title')}
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              {isD1
+                ? t('chart_planets_title')
+                : `${selectedVarga} · ${activeVargaMeta.name} — ${t('varga_planet_signs')}`}
+            </h2>
+            {!isD1 && activeVargaChart && (
+              <span className="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-xs font-semibold text-amber-800 dark:text-amber-300">
+                {t('chart_ascendant')}: {activeVargaChart.ascendant_sign_index + 1}.{' '}
+                {getSignLabel(activeVargaChart.ascendant_sign_index, lang)}
+              </span>
+            )}
+          </div>
 
+          {isD1 ? (
           <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
@@ -248,17 +373,36 @@ export const BirthChartPage: React.FC = () => {
                   <th className="py-3 px-3.5 text-center">{t('chart_house')}</th>
                   <th className="py-3 px-3.5">{t('chart_nakshatra')}</th>
                   <th className="py-3 px-3.5 text-center">{t('chart_pada')}</th>
+                  <th className="py-3 px-3.5">{t('chart_dignity')}</th>
                   <th className="py-3 px-3.5 text-center">{t('chart_retrograde')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                {orderedPlanets.map((p) => (
+                {orderedPlanets.map((p) => {
+                  const dignityKey = p.dignity ? `dignity_${p.dignity}` : '';
+                  const dignityBadgeClass =
+                    p.dignity === 'exalted' || p.dignity === 'moolatrikona' || p.dignity === 'own'
+                      ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
+                      : p.dignity === 'debilitated' || p.dignity === 'enemy'
+                        ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+                  return (
                   <tr
                     key={p.name}
                     className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
                   >
                     <td className="py-2.5 px-3.5 font-semibold text-slate-900 dark:text-white">
-                      {getPlanetName(p.name, lang)}
+                      <span className="inline-flex items-center gap-1.5">
+                        {getPlanetName(p.name, lang)}
+                        {p.combust && (
+                          <span
+                            title={t('chart_combust_tooltip')}
+                            className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800/60"
+                          >
+                            {t('chart_combust_badge')}
+                          </span>
+                        )}
+                      </span>
                     </td>
                     <td className="py-2.5 px-3.5 text-slate-700 dark:text-slate-200">
                       <span className="font-mono text-xs text-amber-600 dark:text-amber-400 mr-1.5">
@@ -278,6 +422,15 @@ export const BirthChartPage: React.FC = () => {
                     <td className="py-2.5 px-3.5 text-center font-mono text-xs text-slate-700 dark:text-slate-200">
                       {p.pada}
                     </td>
+                    <td className="py-2.5 px-3.5">
+                      {p.dignity ? (
+                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${dignityBadgeClass}`}>
+                          {t(dignityKey, { defaultValue: p.dignity })}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-slate-400 dark:text-slate-500">—</span>
+                      )}
+                    </td>
                     <td className="py-2.5 px-3.5 text-center">
                       {p.retrograde ? (
                         <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300">
@@ -290,15 +443,65 @@ export const BirthChartPage: React.FC = () => {
                       )}
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
+          ) : (
+          <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+            <table className="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr className="bg-slate-100 dark:bg-slate-800/80 text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">
+                  <th className="py-3 px-3.5">{t('chart_planet')}</th>
+                  <th className="py-3 px-3.5">{selectedVarga} {t('chart_sign')}</th>
+                  <th className="py-3 px-3.5 text-center">{selectedVarga} {t('chart_house')}</th>
+                  <th className="py-3 px-3.5">D1 {t('chart_sign')}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                {displayedOrderedPlanets.map((p) => {
+                  const d1Planet = chart.planets[p.name];
+                  return (
+                    <tr
+                      key={p.name}
+                      className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+                    >
+                      <td className="py-2.5 px-3.5 font-semibold text-slate-900 dark:text-white">
+                        {getPlanetName(p.name, lang)}
+                        {p.retrograde && (
+                          <span className="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300">
+                            {t('chart_retro_yes')}
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-2.5 px-3.5 text-slate-700 dark:text-slate-200">
+                        <span className="font-mono text-xs text-amber-600 dark:text-amber-400 mr-1.5">
+                          {p.sign_index + 1}
+                        </span>
+                        {getSignLabel(p.sign_index, lang)}
+                      </td>
+                      <td className="py-2.5 px-3.5 text-center font-mono text-xs text-slate-700 dark:text-slate-200">
+                        {p.house}
+                      </td>
+                      <td className="py-2.5 px-3.5 text-xs text-slate-500 dark:text-slate-400">
+                        {d1Planet ? `${d1Planet.sign_index + 1}. ${getSignLabel(d1Planet.sign_index, lang)}` : '—'}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          )}
         </div>
       </div>
 
       {/* Vimshottari Dasha Table */}
       <DashaTable dasha={chart.dasha} />
+
+      {/* Grounded AI Chart Reading */}
+      <ChartReadingCard profileId={snapshot.profile_id} />
     </div>
   );
 };

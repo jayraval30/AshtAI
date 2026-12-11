@@ -9,13 +9,14 @@ Birth chart endpoints.
 from __future__ import annotations
 
 import uuid
+from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.deps import get_current_user, get_db
 from app.engine.schemas.chart import ChartInput, ChartResult
-from app.schemas.chart import ChartCalculateRequest, ChartSnapshotRead
+from app.schemas.chart import ChartCalculateRequest, ChartSnapshotRead, VargasResponse
 from app.schemas.user import UserRead
 from app.services.chart_service import ChartService, compute_chart
 
@@ -65,6 +66,22 @@ async def get_profile_chart(
     """Returns the latest ChartSnapshot for an owned birth profile."""
     service = ChartService(db)
     return await service.get_latest_for_profile(id, current_user.id)
+
+
+@profile_chart_router.get("/{id}/vargas", response_model=VargasResponse)
+async def get_profile_vargas(
+    id: uuid.UUID,
+    codes: Optional[str] = Query(
+        None,
+        description="Comma-separated varga codes (e.g. D9,D10). Defaults to all 16.",
+    ),
+    current_user: UserRead = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Returns Shodashvarga (16 divisional charts) for an owned birth profile."""
+    parsed_codes = [c.strip() for c in codes.split(",")] if codes else None
+    service = ChartService(db)
+    return await service.get_vargas_for_profile(id, current_user.id, parsed_codes)
 
 
 @router.post("", response_model=ChartSnapshotRead)

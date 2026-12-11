@@ -7,6 +7,8 @@ from typing import Any, Dict, Optional
 
 from pydantic import BaseModel, ConfigDict
 
+from app.engine.schemas.chart import VargaChartOut
+
 
 class ChartCalculateRequest(BaseModel):
     profile_id: uuid.UUID
@@ -22,3 +24,10 @@ class ChartSnapshotRead(BaseModel):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class VargasResponse(BaseModel):
+    profile_id: uuid.UUID
+    chart_snapshot_id: uuid.UUID
+    engine_version: str
+    vargas: Dict[str, VargaChartOut]

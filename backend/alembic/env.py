@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 import app.models.audit  # noqa: E402, F401
 import app.models.birth_profile  # noqa: E402, F401
 import app.models.chart  # noqa: E402, F401
+import app.models.chart_reading  # noqa: E402, F401
 import app.models.feedback  # noqa: E402, F401
 import app.models.place  # noqa: E402, F401
 import app.models.prediction  # noqa: E402, F401
@@ -29,7 +30,7 @@ from app.models.base import Base  # noqa: E402
 config = context.config
 
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 target_metadata = Base.metadata
 

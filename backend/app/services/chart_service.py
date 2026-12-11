@@ -19,7 +19,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.engine.config import DEFAULT_SETTINGS, CalcSettings
 from app.engine.dasha_vimshottari import compute_dasha, current_periods
-from app.engine.divisional import compute_divisional
+from app.engine.divisional import VARGA_CODES, compute_divisional, compute_shodashvarga
+from app.engine.factors import compute_planet_dignity, is_planet_combust
 from app.engine.houses import compute_houses
 from app.engine.planets import compute_planets
 from app.engine.schemas.chart import (
@@ -32,13 +33,15 @@ from app.engine.schemas.chart import (
     HouseOut,
     PlanetOut,
     ReliabilityLevel,
+    VargaBodyOut,
+    VargaChartOut,
 )
 from app.engine.timezone import local_to_utc
 from app.engine.version import ENGINE_VERSION
 from app.models.birth_profile import BirthProfile
 from app.models.chart import CalcSettings as CalcSettingsModel
 from app.models.chart import ChartSnapshot, DashaPeriod
-from app.schemas.chart import ChartCalculateRequest, ChartSnapshotRead
+from app.schemas.chart import ChartCalculateRequest, ChartSnapshotRead, VargasResponse
 
 
 def compute_chart(
@@ -110,9 +113,10 @@ def compute_chart(
     asc_data = house_result["ascendant"]
 
     # ------------------------------------------------------------------ #
-    # Step 4: Divisional charts                                           #
+    # Step 4: Divisional charts (D1/D9 + Shodashvarga 16 vargas)          #
     # ------------------------------------------------------------------ #
     div = compute_divisional(planet_lons, asc_data["longitude"])
+    raw_vargas = compute_shodashvarga(planet_lons, asc_data["longitude"])
 
     # ------------------------------------------------------------------ #
     # Step 5: Dasha                                                       #
@@ -169,8 +173,10 @@ def compute_chart(
         reliability=asc_reliability,
     )
 
+    sun_lon = planets_raw["Sun"]["longitude"]
     planet_out: dict[str, PlanetOut] = {}
     for pname, pd in planets_raw.items():
+        real_retro = pd["retrograde"] if pname not in ("Rahu", "Ketu") else False
         planet_out[pname] = PlanetOut(
             name=pd["name"],
             longitude=pd["longitude"],
@@ -187,6 +193,8 @@ def compute_chart(
             retrograde=pd["retrograde"],
             speed=pd["speed"],
             house=house_result["planet_houses"].get(pname, 0),
+            dignity=compute_planet_dignity(pname, pd["sign"], pd["deg_in_sign"]),
+            combust=is_planet_combust(pname, pd["longitude"], sun_lon, retrograde=real_retro),
         )
 
     houses_out = [
@@ -213,6 +221,17 @@ def compute_chart(
 
     d1_out = {k: _div_out(v) for k, v in div["D1"].items()}
     d9_out = {k: _div_out(v) for k, v in div["D9"].items()}
+    vargas_out = {
+        code: VargaChartOut(
+            code=vdata["code"],
+            name=vdata["name"],
+            ascendant_sign_index=vdata["ascendant_sign_index"],
+            ascendant_sign=vdata["ascendant_sign"],
+            houses=[HouseOut(**h) for h in vdata["houses"]],
+            bodies={bname: VargaBodyOut(**bdata) for bname, bdata in vdata["bodies"].items()},
+        )
+        for code, vdata in raw_vargas.items()
+    }
 
     def _dasha_period_out(p) -> DashaPeriodOut:
         return DashaPeriodOut(
@@ -249,6 +268,7 @@ def compute_chart(
         houses=houses_out,
         d1=d1_out,
         d9=d9_out,
+        vargas=vargas_out,
         dasha=dasha_out,
         houses_reliability=houses_reliability,
         d9_reliability=d9_reliability,
@@ -446,3 +466,40 @@ class ChartService:
         )
         snapshot = (await self.db.execute(stmt)).scalar_one_or_none()
         return ChartSnapshotRead.model_validate(snapshot) if snapshot else None
+
+    async def get_vargas_for_profile(
+        self,
+        profile_id: uuid.UUID,
+        user_id: uuid.UUID,
+        codes: Optional[list[str]] = None,
+    ) -> VargasResponse:
+        """Returns Shodashvarga divisional charts for an owned profile (default: all 16)."""
+        selected_codes = [c.strip().upper() for c in codes if c.strip()] if codes else list(VARGA_CODES)
+        invalid = [c for c in selected_codes if c not in VARGA_CODES]
+        if invalid:
+            raise HTTPException(
+                status_code=getattr(status, "HTTP_422_UNPROCESSABLE_CONTENT", 422),
+                detail=f"Unsupported varga code(s): {', '.join(invalid)}. Allowed: {', '.join(VARGA_CODES)}.",
+            )
+
+        snapshot = await self.get_or_compute_for_profile(profile_id, user_id)
+        raw_vargas = snapshot.chart_data.get("vargas") or {}
+        if not raw_vargas:
+            planet_lons = {
+                pname: float(pdata["longitude"])
+                for pname, pdata in (snapshot.chart_data.get("planets") or {}).items()
+            }
+            asc_lon = float((snapshot.chart_data.get("ascendant") or {}).get("longitude", 0.0))
+            raw_vargas = compute_shodashvarga(planet_lons, asc_lon, codes=selected_codes)
+
+        vargas_map = {
+            code: VargaChartOut.model_validate(raw_vargas[code])
+            for code in selected_codes
+            if code in raw_vargas
+        }
+        return VargasResponse(
+            profile_id=profile_id,
+            chart_snapshot_id=snapshot.id,
+            engine_version=snapshot.engine_version,
+            vargas=vargas_map,
+        )

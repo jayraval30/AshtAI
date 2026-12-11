@@ -91,6 +91,8 @@ class PlanetOut(BaseModel):
     retrograde: bool
     speed: float
     house: int = 0
+    dignity: Optional[str] = None
+    combust: bool = False
 
 
 class HouseOut(BaseModel):
@@ -113,6 +115,27 @@ class DivisionalBodyOut(BaseModel):
     d9_sign_index: int
     d9_sign: str
     d9_sign_sa: str
+
+
+class VargaBodyOut(BaseModel):
+    """Single body placement inside a divisional chart."""
+
+    name: str
+    sign_index: int
+    sign: str
+    sign_sa: str
+    house: int
+
+
+class VargaChartOut(BaseModel):
+    """Single divisional chart with whole-sign houses and body placements."""
+
+    code: str
+    name: str
+    ascendant_sign_index: int
+    ascendant_sign: str
+    houses: list[HouseOut]
+    bodies: dict[str, VargaBodyOut]
 
 
 class DashaPeriodOut(BaseModel):
@@ -164,6 +187,7 @@ class ChartResult(BaseModel):
     # Divisional charts
     d1: dict[str, DivisionalBodyOut]
     d9: dict[str, DivisionalBodyOut]
+    vargas: dict[str, VargaChartOut] = Field(default_factory=dict)
 
     # Dasha
     dasha: DashaSummaryOut

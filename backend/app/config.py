@@ -49,6 +49,10 @@ class Settings(BaseSettings):
     llm_api_key: Optional[str] = None
     llm_model_main: str = "llama3:8b"
     ollama_base_url: str = "http://localhost:11434"
+    llm_max_prompt_tokens: int = 3000
+    llm_max_completion_tokens: int = 1500
+    reading_rate_limit_per_hour: int = 10
+    reading_llm_timeout_seconds: float = 30.0
 
     # Embeddings & RAG (Local sentence-transformers, no paid embedding API)
     embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"

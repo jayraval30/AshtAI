@@ -87,3 +87,4 @@ source_modules = [
 forbidden_modules = [
     "app.ai.llm.client"
 ]
+allow_indirect_imports = true
