@@ -9,17 +9,23 @@ import {
   AlertCircle,
   Calendar,
   Clock,
+  Compass,
   Moon,
   RotateCcw,
   ShieldAlert,
   Sparkles,
+  Star,
   Sun,
   Sunrise,
   Sunset,
 } from 'lucide-react';
 import { panchangApi } from '../../api/panchang.api.ts';
 import { getSignLabel } from '../../lib/astroLocale.ts';
-import type { PanchangResponse } from '../../types/panchang.ts';
+import type {
+  PadaChangeEvent,
+  PanchangPeriod,
+  PanchangResponse,
+} from '../../types/panchang.ts';
 import type { LanguageCode, PlaceResult } from '../../types/user.ts';
 import { PlaceSearch } from '../birth-chart/PlaceSearch.tsx';
 
@@ -113,6 +119,38 @@ export const PanchangPage: React.FC = () => {
     if (lang === 'hi' && res.nakshatra.name_hi) return res.nakshatra.name_hi;
     return res.nakshatra.name;
   };
+
+  const localizedEventNak = (
+    name: string,
+    nameGu?: string,
+    nameHi?: string
+  ) => {
+    if (lang === 'gu' && nameGu) return nameGu;
+    if (lang === 'hi' && nameHi) return nameHi;
+    return name;
+  };
+
+  const renderPeriodRange = (p: PanchangPeriod, refDate: string) =>
+    `${formatWallTime(p.start, refDate)} → ${formatWallTime(p.end, refDate)}`;
+
+  const renderPadaRow = (ev: PadaChangeEvent, refDate: string, idx: number) => (
+    <div
+      key={`${ev.body}-${ev.time}-${idx}`}
+      className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs"
+    >
+      <span className="text-slate-700 dark:text-slate-200 font-medium">
+        {localizedEventNak(ev.from_nakshatra, ev.from_nakshatra_gu, ev.from_nakshatra_hi)}{' '}
+        ({t('chart_pada')} {ev.from_pada}) →{' '}
+        <strong>
+          {localizedEventNak(ev.to_nakshatra, ev.to_nakshatra_gu, ev.to_nakshatra_hi)}{' '}
+          ({t('chart_pada')} {ev.to_pada})
+        </strong>
+      </span>
+      <span className="font-mono font-semibold text-indigo-700 dark:text-indigo-300">
+        {formatWallTime(ev.time, refDate)}
+      </span>
+    </div>
+  );
 
   return (
     <div className="space-y-6">
@@ -212,6 +250,20 @@ export const PanchangPage: React.FC = () => {
                   {formatWallTime(data.sunset, data.date)}
                 </strong>
               </div>
+              <div className="px-3.5 py-2 rounded-xl bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/60 flex items-center gap-2 text-xs">
+                <Moon className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+                <span className="text-slate-600 dark:text-slate-300">{t('panchang_moonrise')}:</span>
+                <strong className="font-mono text-slate-900 dark:text-white">
+                  {data.moonrise ? formatWallTime(data.moonrise, data.date) : '—'}
+                </strong>
+              </div>
+              <div className="px-3.5 py-2 rounded-xl bg-violet-50 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-800/60 flex items-center gap-2 text-xs">
+                <Moon className="w-4 h-4 text-violet-600 dark:text-violet-400" />
+                <span className="text-slate-600 dark:text-slate-300">{t('panchang_moonset')}:</span>
+                <strong className="font-mono text-slate-900 dark:text-white">
+                  {data.moonset ? formatWallTime(data.moonset, data.date) : '—'}
+                </strong>
+              </div>
               <div className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center gap-2 text-xs">
                 <Moon className="w-4 h-4 text-indigo-500" />
                 <span className="text-slate-600 dark:text-slate-300">{t('panchang_moon_sign')}:</span>
@@ -292,14 +344,45 @@ export const PanchangPage: React.FC = () => {
                 <Sparkles className="w-4 h-4" />
                 {t('panchang_auspicious')}
               </div>
-              <div className="p-3.5 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-emerald-200/70 dark:border-emerald-800/50 flex items-center justify-between text-sm">
-                <span className="font-semibold text-slate-800 dark:text-slate-200">
-                  {t('panchang_abhijit')}
-                </span>
-                <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-300">
-                  {formatWallTime(data.abhijit_muhurta.start, data.date)} →{' '}
-                  {formatWallTime(data.abhijit_muhurta.end, data.date)}
-                </span>
+              <div className="space-y-2">
+                {[
+                  { label: t('panchang_brahma'), period: data.brahma_muhurta },
+                  { label: t('panchang_abhijit'), period: data.abhijit_muhurta },
+                  { label: t('panchang_vijaya'), period: data.vijaya_muhurta },
+                  { label: t('panchang_godhuli'), period: data.godhuli_muhurta },
+                  { label: t('panchang_nishita'), period: data.nishita_muhurta },
+                ].map((item) => (
+                  <div
+                    key={item.label}
+                    className="p-3 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-emerald-200/70 dark:border-emerald-800/50 flex items-center justify-between text-sm"
+                  >
+                    <span className="font-semibold text-slate-800 dark:text-slate-200">
+                      {item.label}
+                    </span>
+                    <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                      {renderPeriodRange(item.period, data.date)}
+                    </span>
+                  </div>
+                ))}
+
+                {[
+                  { label: t('panchang_ravi_yoga'), periods: data.ravi_yoga },
+                  { label: t('panchang_sarvartha'), periods: data.sarvartha_siddhi_yoga },
+                ].map((yogaGrp) => (
+                  <div
+                    key={yogaGrp.label}
+                    className="p-3 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-emerald-200/70 dark:border-emerald-800/50 flex flex-wrap items-center justify-between gap-2 text-sm"
+                  >
+                    <span className="font-semibold text-slate-800 dark:text-slate-200">
+                      {yogaGrp.label}
+                    </span>
+                    <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                      {yogaGrp.periods.length > 0
+                        ? yogaGrp.periods.map((p) => renderPeriodRange(p, data.date)).join(', ')
+                        : t('panchang_none_today')}
+                    </span>
+                  </div>
+                ))}
               </div>
             </div>
 
@@ -323,11 +406,108 @@ export const PanchangPage: React.FC = () => {
                       {item.label}
                     </span>
                     <span className="font-mono text-xs font-semibold text-rose-700 dark:text-rose-300">
-                      {formatWallTime(item.period.start, data.date)} →{' '}
-                      {formatWallTime(item.period.end, data.date)}
+                      {renderPeriodRange(item.period, data.date)}
                     </span>
                   </div>
                 ))}
+
+                <div className="p-3 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-rose-200/70 dark:border-rose-800/50 flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-slate-800 dark:text-slate-200">
+                    <Clock className="w-3.5 h-3.5 text-rose-500" />
+                    {t('panchang_dur_muhurtam')}
+                  </span>
+                  <span className="font-mono text-xs font-semibold text-rose-700 dark:text-rose-300">
+                    {data.dur_muhurtam.length > 0
+                      ? data.dur_muhurtam.map((p) => renderPeriodRange(p, data.date)).join(', ')
+                      : t('panchang_none_today')}
+                  </span>
+                </div>
+
+                <div className="p-3 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-rose-200/70 dark:border-rose-800/50 flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-slate-800 dark:text-slate-200">
+                    <Clock className="w-3.5 h-3.5 text-rose-500" />
+                    {t('panchang_bhadra')}
+                  </span>
+                  <span className="font-mono text-xs font-semibold text-rose-700 dark:text-rose-300">
+                    {data.bhadra.length > 0
+                      ? data.bhadra.map((p) => renderPeriodRange(p, data.date)).join(', ')
+                      : t('panchang_none_today')}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Chandrabalam & Tarabalam */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+                <Moon className="w-4 h-4 text-indigo-500" />
+                {t('panchang_chandrabalam')}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {(data.chandrabalam?.good_signs || []).map((s) => (
+                  <span
+                    key={s.sign_index}
+                    className="px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60"
+                  >
+                    {getSignLabel(s.sign_index, lang)}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+                <Star className="w-4 h-4 text-amber-500" />
+                {t('panchang_tarabalam')}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {(data.tarabalam?.good_nakshatras || []).map((n) => (
+                  <span
+                    key={n.index}
+                    title={
+                      lang === 'gu'
+                        ? n.tara_name_gu
+                        : lang === 'hi'
+                          ? n.tara_name_hi
+                          : n.tara_name
+                    }
+                    className="px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/50"
+                  >
+                    {localizedEventNak(n.name, n.name_gu, n.name_hi)}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Moon & Sun Nakshatra Pada Changes */}
+          <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+              <Compass className="w-4 h-4 text-indigo-500" />
+              {t('panchang_pada_changes')}
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                  {t('panchang_moon_padas')}
+                </p>
+                {(data.pada_changes?.moon || []).length > 0 ? (
+                  data.pada_changes.moon.map((ev, idx) => renderPadaRow(ev, data.date, idx))
+                ) : (
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t('panchang_none_today')}</p>
+                )}
+              </div>
+              <div className="space-y-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                  {t('panchang_sun_padas')}
+                </p>
+                {(data.pada_changes?.sun || []).length > 0 ? (
+                  data.pada_changes.sun.map((ev, idx) => renderPadaRow(ev, data.date, idx))
+                ) : (
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t('panchang_none_today')}</p>
+                )}
               </div>
             </div>
           </div>

@@ -9,6 +9,39 @@ export interface PanchangPeriod {
   end: string;
 }
 
+export interface PadaChangeEvent {
+  body: string;
+  time: string;
+  from_nakshatra: string;
+  from_nakshatra_gu: string;
+  from_nakshatra_hi: string;
+  from_pada: number;
+  to_nakshatra: string;
+  to_nakshatra_gu: string;
+  to_nakshatra_hi: string;
+  to_pada: number;
+}
+
+export interface ChandrabalamSign {
+  sign_index: number;
+  name: string;
+  name_sa: string;
+  name_gu: string;
+  name_hi: string;
+  house_from_natal: number;
+}
+
+export interface TarabalamNakshatra {
+  index: number;
+  name: string;
+  name_gu: string;
+  name_hi: string;
+  tara_number: number;
+  tara_name: string;
+  tara_name_gu: string;
+  tara_name_hi: string;
+}
+
 export interface PanchangResponse {
   date: string;
   place_id: string;
@@ -18,6 +51,8 @@ export interface PanchangResponse {
   timezone: string;
   sunrise: string;
   sunset: string;
+  moonrise: string | null;
+  moonset: string | null;
   vara: {
     weekday_index: number;
     en: string;
@@ -63,6 +98,28 @@ export interface PanchangResponse {
   gulika_kalam: PanchangPeriod;
   yamaganda: PanchangPeriod;
   abhijit_muhurta: PanchangPeriod;
+  brahma_muhurta: PanchangPeriod;
+  vijaya_muhurta: PanchangPeriod;
+  godhuli_muhurta: PanchangPeriod;
+  nishita_muhurta: PanchangPeriod;
+  dur_muhurtam: PanchangPeriod[];
+  bhadra: PanchangPeriod[];
+  ravi_yoga: PanchangPeriod[];
+  sarvartha_siddhi_yoga: PanchangPeriod[];
+  chandrabalam: {
+    moon_sign_index: number;
+    moon_sign_name: string;
+    good_signs: ChandrabalamSign[];
+  };
+  tarabalam: {
+    moon_nakshatra_index: number;
+    moon_nakshatra_name: string;
+    good_nakshatras: TarabalamNakshatra[];
+  };
+  pada_changes: {
+    moon: PadaChangeEvent[];
+    sun: PadaChangeEvent[];
+  };
   cached: boolean;
 }
 

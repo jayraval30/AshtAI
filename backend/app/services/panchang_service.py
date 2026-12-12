@@ -30,7 +30,7 @@ class PanchangService:
             place_query=request.place,
         )
         cache_key = (
-            f"panchang:{request.date.isoformat()}:{resolved.id}:"
+            f"panchang:v2:{request.date.isoformat()}:{resolved.id}:"
             f"{round(resolved.lat, 4)}:{round(resolved.lon, 4)}"
         )
 
@@ -65,6 +65,8 @@ class PanchangService:
             timezone=computed["timezone"],
             sunrise=computed["sunrise"],
             sunset=computed["sunset"],
+            moonrise=computed["moonrise"],
+            moonset=computed["moonset"],
             vara=computed["vara"],
             tithi=computed["tithi"],
             nakshatra=computed["nakshatra"],
@@ -75,6 +77,17 @@ class PanchangService:
             gulika_kalam=computed["gulika_kalam"],  # type: ignore[arg-type]
             yamaganda=computed["yamaganda"],  # type: ignore[arg-type]
             abhijit_muhurta=computed["abhijit_muhurta"],  # type: ignore[arg-type]
+            brahma_muhurta=computed["brahma_muhurta"],  # type: ignore[arg-type]
+            vijaya_muhurta=computed["vijaya_muhurta"],  # type: ignore[arg-type]
+            godhuli_muhurta=computed["godhuli_muhurta"],  # type: ignore[arg-type]
+            nishita_muhurta=computed["nishita_muhurta"],  # type: ignore[arg-type]
+            dur_muhurtam=computed["dur_muhurtam"],  # type: ignore[arg-type]
+            bhadra=computed["bhadra"],  # type: ignore[arg-type]
+            ravi_yoga=computed["ravi_yoga"],  # type: ignore[arg-type]
+            sarvartha_siddhi_yoga=computed["sarvartha_siddhi_yoga"],  # type: ignore[arg-type]
+            chandrabalam=computed["chandrabalam"],
+            tarabalam=computed["tarabalam"],
+            pada_changes=computed["pada_changes"],  # type: ignore[arg-type]
             cached=False,
         )
         await cache_set(cache_key, response.model_dump_json(), ttl_seconds=86400)

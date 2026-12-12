@@ -30,6 +30,14 @@ async def test_panchang_public_and_cached_by_day_and_place(async_client):
     assert body1["gulika_kalam"]["start"] < body1["gulika_kalam"]["end"]
     assert body1["yamaganda"]["start"] < body1["yamaganda"]["end"]
     assert body1["abhijit_muhurta"]["start"] < body1["abhijit_muhurta"]["end"]
+    assert body1["brahma_muhurta"]["start"] < body1["brahma_muhurta"]["end"]
+    assert body1["vijaya_muhurta"]["start"] < body1["vijaya_muhurta"]["end"]
+    assert body1["godhuli_muhurta"]["start"] < body1["godhuli_muhurta"]["end"]
+    assert body1["nishita_muhurta"]["start"] < body1["nishita_muhurta"]["end"]
+    assert len(body1["dur_muhurtam"]) >= 1
+    assert len(body1["chandrabalam"]["good_signs"]) == 6
+    assert len(body1["tarabalam"]["good_nakshatras"]) == 18
+    assert "moon" in body1["pada_changes"] and "sun" in body1["pada_changes"]
 
     # Repeat call for same day + place hits cache
     resp2 = await async_client.get(

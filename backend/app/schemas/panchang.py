@@ -4,14 +4,32 @@ Daily Panchang request and response Pydantic schemas.
 from __future__ import annotations
 
 from datetime import date
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class PanchangPeriodOut(BaseModel):
     start: str
     end: str
+
+
+class PadaChangeOut(BaseModel):
+    body: str
+    time: str
+    from_nakshatra: str
+    from_nakshatra_gu: str
+    from_nakshatra_hi: str
+    from_pada: int
+    to_nakshatra: str
+    to_nakshatra_gu: str
+    to_nakshatra_hi: str
+    to_pada: int
+
+
+class PanchangPadaChangesOut(BaseModel):
+    moon: List[PadaChangeOut] = Field(default_factory=list)
+    sun: List[PadaChangeOut] = Field(default_factory=list)
 
 
 class PanchangRequest(BaseModel):
@@ -29,6 +47,8 @@ class PanchangResponse(BaseModel):
     timezone: str
     sunrise: str
     sunset: str
+    moonrise: Optional[str] = None
+    moonset: Optional[str] = None
     vara: Dict[str, Any]
     tithi: Dict[str, Any]
     nakshatra: Dict[str, Any]
@@ -39,4 +59,15 @@ class PanchangResponse(BaseModel):
     gulika_kalam: PanchangPeriodOut
     yamaganda: PanchangPeriodOut
     abhijit_muhurta: PanchangPeriodOut
+    brahma_muhurta: PanchangPeriodOut
+    vijaya_muhurta: PanchangPeriodOut
+    godhuli_muhurta: PanchangPeriodOut
+    nishita_muhurta: PanchangPeriodOut
+    dur_muhurtam: List[PanchangPeriodOut] = Field(default_factory=list)
+    bhadra: List[PanchangPeriodOut] = Field(default_factory=list)
+    ravi_yoga: List[PanchangPeriodOut] = Field(default_factory=list)
+    sarvartha_siddhi_yoga: List[PanchangPeriodOut] = Field(default_factory=list)
+    chandrabalam: Dict[str, Any] = Field(default_factory=dict)
+    tarabalam: Dict[str, Any] = Field(default_factory=dict)
+    pada_changes: PanchangPadaChangesOut = Field(default_factory=PanchangPadaChangesOut)
     cached: bool = False

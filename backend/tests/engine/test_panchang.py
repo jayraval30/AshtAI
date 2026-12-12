@@ -120,14 +120,78 @@ def test_panchang_dst_timezone():
     assert sunrise.tzinfo == ZoneInfo("Europe/London") or sunrise.utcoffset() == datetime.timedelta(hours=1)
 
 
+def _assert_within(actual_iso: str, expected_hm: str, *, date_str: str = "2026-12-12", tol_sec: int = 120) -> None:
+    actual = datetime.datetime.fromisoformat(actual_iso)
+    expected = datetime.datetime.fromisoformat(f"{date_str}T{expected_hm}:00+05:30")
+    assert abs((actual - expected).total_seconds()) <= tol_sec, (
+        f"Expected {expected.isoformat()} (±{tol_sec}s), got {actual.isoformat()}"
+    )
+
+
 def test_panchang_ahmedabad_2026_12_12_drik_sunrise_sunset():
-    """Verify upper-limb + atmospheric refraction rise_trans matches Drik (07:11 / 17:56)."""
+    """Verify extended Panchang items for Ahmedabad 2026-12-12 against Drik reference."""
     res = compute_panchang(datetime.date(2026, 12, 12), 23.0225, 72.5714, "Asia/Kolkata")
     sunrise = datetime.datetime.fromisoformat(res["sunrise"])
     sunset = datetime.datetime.fromisoformat(res["sunset"])
 
     sunrise_rounded = (sunrise + datetime.timedelta(seconds=30)).strftime("%H:%M")
     sunset_rounded = (sunset + datetime.timedelta(seconds=30)).strftime("%H:%M")
-
     assert sunrise_rounded == "07:11"
     assert sunset_rounded == "17:56"
+
+    # Muhurtas matching Drik within ±2 min
+    _assert_within(res["abhijit_muhurta"]["start"], "12:12")
+    _assert_within(res["abhijit_muhurta"]["end"], "12:55")
+    _assert_within(res["vijaya_muhurta"]["start"], "14:21")
+    _assert_within(res["vijaya_muhurta"]["end"], "15:04")
+    _assert_within(res["godhuli_muhurta"]["end"], "18:20")
+    _assert_within(res["nishita_muhurta"]["start"], "00:07", date_str="2026-12-13")
+    _assert_within(res["nishita_muhurta"]["end"], "01:00", date_str="2026-12-13")
+
+    # Dur Muhurtam (Saturday slots 1 and 2) within ±2 min
+    assert len(res["dur_muhurtam"]) == 2
+    _assert_within(res["dur_muhurtam"][0]["start"], "07:11")
+    _assert_within(res["dur_muhurtam"][0]["end"], "07:54")
+    _assert_within(res["dur_muhurtam"][1]["start"], "07:54")
+    _assert_within(res["dur_muhurtam"][1]["end"], "08:37")
+
+    # Bhadra (Vishti Karana), Ravi Yoga, Sarvartha Siddhi Yoga within ±2 min
+    assert len(res["bhadra"]) == 1
+    _assert_within(res["bhadra"][0]["start"], "03:27", date_str="2026-12-13")
+    _assert_within(res["bhadra"][0]["end"], "07:12", date_str="2026-12-13")
+
+    assert len(res["ravi_yoga"]) == 1
+    _assert_within(res["ravi_yoga"][0]["start"], "07:11")
+    _assert_within(res["ravi_yoga"][0]["end"], "06:12", date_str="2026-12-13")
+
+    assert len(res["sarvartha_siddhi_yoga"]) == 1
+    _assert_within(res["sarvartha_siddhi_yoga"][0]["start"], "06:12", date_str="2026-12-13")
+    _assert_within(res["sarvartha_siddhi_yoga"][0]["end"], "07:12", date_str="2026-12-13")
+
+    # Brahma Muhurta = sunrise - 2 night muhurtas to sunrise - 1 night muhurta (05:25 - 06:18)
+    _assert_within(res["brahma_muhurta"]["start"], "05:25")
+    _assert_within(res["brahma_muhurta"]["end"], "06:18")
+
+    # Godhuli start = sunset (17:56; Drik starts 3m earlier at 17:53)
+    assert datetime.datetime.fromisoformat(res["godhuli_muhurta"]["start"]) == sunset.replace(microsecond=0)
+
+    # Moonrise & Moonset using topocentric upper limb with BIT_NO_REFRACTION (within ±2 min of Drik 09:50 / 20:39)
+    assert res["moonrise"] is not None and res["moonset"] is not None
+    _assert_within(res["moonrise"], "09:50")
+    _assert_within(res["moonset"], "20:39")
+
+    # Chandrabalam (6 good signs for Sagittarius Moon: Gemini, Cancer, Libra, Sagittarius, Aquarius, Pisces)
+    good_signs = [s["name"] for s in res["chandrabalam"]["good_signs"]]
+    assert good_signs == ["Gemini", "Cancer", "Libra", "Sagittarius", "Aquarius", "Pisces"]
+
+    # Tarabalam (18 favorable nakshatras)
+    assert len(res["tarabalam"]["good_nakshatras"]) == 18
+
+    # Moon & Sun pada changes through the Vedic day
+    assert len(res["pada_changes"]["moon"]) == 4
+    assert res["pada_changes"]["moon"][-1]["to_nakshatra"] == "Shravana"
+    assert res["pada_changes"]["moon"][-1]["to_pada"] == 1
+    assert len(res["pada_changes"]["sun"]) == 1
+    assert res["pada_changes"]["sun"][0]["from_nakshatra"] == "Jyeshtha"
+    assert res["pada_changes"]["sun"][0]["from_pada"] == 3
+    assert res["pada_changes"]["sun"][0]["to_pada"] == 4
