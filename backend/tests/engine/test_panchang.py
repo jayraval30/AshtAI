@@ -118,3 +118,16 @@ def test_panchang_dst_timezone():
     res = compute_panchang(datetime.date(2026, 7, 15), 51.5074, -0.1278, "Europe/London")
     sunrise = datetime.datetime.fromisoformat(res["sunrise"])
     assert sunrise.tzinfo == ZoneInfo("Europe/London") or sunrise.utcoffset() == datetime.timedelta(hours=1)
+
+
+def test_panchang_ahmedabad_2026_12_12_drik_sunrise_sunset():
+    """Verify upper-limb + atmospheric refraction rise_trans matches Drik (07:11 / 17:56)."""
+    res = compute_panchang(datetime.date(2026, 12, 12), 23.0225, 72.5714, "Asia/Kolkata")
+    sunrise = datetime.datetime.fromisoformat(res["sunrise"])
+    sunset = datetime.datetime.fromisoformat(res["sunset"])
+
+    sunrise_rounded = (sunrise + datetime.timedelta(seconds=30)).strftime("%H:%M")
+    sunset_rounded = (sunset + datetime.timedelta(seconds=30)).strftime("%H:%M")
+
+    assert sunrise_rounded == "07:11"
+    assert sunset_rounded == "17:56"

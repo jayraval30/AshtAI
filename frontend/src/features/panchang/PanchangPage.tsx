@@ -33,8 +33,18 @@ function localTodayISO(): string {
 
 function formatWallTime(iso: string, refDate?: string): string {
   if (!iso || iso.length < 16) return iso || '—';
-  const datePart = iso.slice(0, 10);
-  const timePart = iso.slice(11, 16);
+  let datePart = iso.slice(0, 10);
+  let hour = Number(iso.slice(11, 13));
+  let minute = Number(iso.slice(14, 16));
+  const second = iso.length >= 19 ? Number(iso.slice(17, 19)) : 0;
+  if (!Number.isNaN(hour) && !Number.isNaN(minute) && !Number.isNaN(second) && second >= 30) {
+    minute += 1;
+    if (minute >= 60) {
+      minute -= 60;
+      hour = (hour + 1) % 24;
+    }
+  }
+  const timePart = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
   if (refDate && datePart !== refDate) {
     return `${timePart} (${datePart.slice(5)})`;
   }

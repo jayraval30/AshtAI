@@ -2,7 +2,7 @@
 Panchang (Hindu almanac) calculations — pure math using Swiss Ephemeris (Moshier) & Lahiri ayanamsa.
 
 Computes for a calendar date + latitude + longitude + IANA timezone:
-- Sunrise and sunset (swisseph.rise_trans, disc center)
+- Sunrise and sunset (swisseph.rise_trans, upper-limb with atmospheric refraction)
 - Vara (Vedic weekday starting at sunrise)
 - Tithi prevailing at sunrise with start and end times (root-finding on Moon - Sun)
 - Nakshatra prevailing at sunrise with pada and end time (root-finding on Moon)
@@ -270,8 +270,9 @@ def compute_panchang(
     )
     jd_midnight = _utc_to_jd(local_midnight.astimezone(datetime.timezone.utc))
 
-    rs_flags_rise = swe.CALC_RISE | swe.BIT_DISC_CENTER
-    rs_flags_set = swe.CALC_SET | swe.BIT_DISC_CENTER
+    # Default Swiss Ephemeris rise_trans flags: upper-limb rule + atmospheric refraction (no BIT_DISC_CENTER)
+    rs_flags_rise = swe.CALC_RISE
+    rs_flags_set = swe.CALC_SET
     res_rise, tret_rise = swe.rise_trans(jd_midnight, swe.SUN, rs_flags_rise, (lon, lat, 0.0))
     if res_rise != 0:
         raise ValueError("Could not compute sunrise for the given date and coordinates.")
