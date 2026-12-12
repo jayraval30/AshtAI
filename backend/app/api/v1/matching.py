@@ -11,14 +11,13 @@ from app.services.matching_service import MatchingService
 
 router = APIRouter(prefix="/matching", tags=["Matching"])
 
-# TODO: Add Mangal Dosha check and detailed Koota advice
 
 @router.post("", response_model=MatchingResponse)
 async def match_kundalis(
     request: MatchingRequest,
     current_user: UserRead = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
-):
-    """Calculates 36-point Ashtakoota compatibility between two profiles."""
+    db: AsyncSession = Depends(get_db),
+) -> MatchingResponse:
+    """Calculates 36-point Ashtakoota & Manglik compatibility between two owned profiles."""
     service = MatchingService(db)
-    return await service.calculate_compatibility(request)
+    return await service.calculate_compatibility(request, current_user.id)

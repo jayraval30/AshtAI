@@ -9,6 +9,7 @@ import { useAuth } from './features/auth/useAuth.ts';
 import { BirthChartPage } from './features/birth-chart/BirthChartPage.tsx';
 import { NewProfilePage } from './features/birth-chart/NewProfilePage.tsx';
 import { DashboardPage } from './features/dashboard/DashboardPage.tsx';
+import { MatchingPage } from './features/matching/MatchingPage.tsx';
 import { PanchangPage } from './features/panchang/PanchangPage.tsx';
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({
@@ -100,6 +101,14 @@ export default function App() {
                 element={
                   <ProtectedRoute>
                     <BirthChartPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/matching"
+                element={
+                  <ProtectedRoute>
+                    <MatchingPage />
                   </ProtectedRoute>
                 }
               />

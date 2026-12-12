@@ -95,7 +95,7 @@ async def clean_test_tables(request) -> AsyncGenerator[None, None]:
     async with test_engine.begin() as conn:
         await conn.execute(
             text(
-                "TRUNCATE TABLE daily_readings, chart_readings, dasha_periods, chart_snapshots, calc_settings, "
+                "TRUNCATE TABLE match_results, daily_readings, chart_readings, dasha_periods, chart_snapshots, calc_settings, "
                 "birth_profiles, refresh_tokens, users, places RESTART IDENTITY CASCADE"
             )
         )

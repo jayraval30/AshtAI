@@ -19,6 +19,7 @@ import app.models.chart  # noqa: E402, F401
 import app.models.chart_reading  # noqa: E402, F401
 import app.models.daily_reading  # noqa: E402, F401
 import app.models.feedback  # noqa: E402, F401
+import app.models.matching  # noqa: E402, F401
 import app.models.place  # noqa: E402, F401
 import app.models.prediction  # noqa: E402, F401
 import app.models.rules_knowledge  # noqa: E402, F401

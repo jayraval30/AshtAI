@@ -4,7 +4,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Calendar, Compass, LogOut, Menu, Moon, Plus, Sun, X } from 'lucide-react';
+import { Calendar, Compass, HeartHandshake, LogOut, Menu, Moon, Plus, Sun, X } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext.tsx';
 import { useAuth } from '../../features/auth/useAuth.ts';
 
@@ -68,6 +68,17 @@ export const Navbar: React.FC = () => {
               >
                 <Plus className="w-4 h-4" />
                 {t('nav_new_profile')}
+              </Link>
+              <Link
+                to="/matching"
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                  location.pathname === '/matching'
+                    ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                }`}
+              >
+                <HeartHandshake className="w-4 h-4" />
+                {t('nav_matching')}
               </Link>
               <Link
                 to="/panchang"
@@ -197,6 +208,13 @@ export const Navbar: React.FC = () => {
                 className="px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
               >
                 {t('nav_new_profile')}
+              </Link>
+              <Link
+                to="/matching"
+                onClick={() => setMobileOpen(false)}
+                className="px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+              >
+                {t('nav_matching')}
               </Link>
               <Link
                 to="/panchang"

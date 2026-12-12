@@ -1,0 +1,119 @@
+[
+  {
+    "name": "AstroSage Verified 1: Boy 1985-08-15 Mumbai / Girl 1995-08-15 Ahmedabad",
+    "verified": true,
+    "source": "AstroSage Kundli Milan, Lahiri, whole sign",
+    "partner_a": {
+      "date": "1985-08-15",
+      "time": "10:30",
+      "lat": 19.0760,
+      "lon": 72.8777,
+      "tz": "Asia/Kolkata"
+    },
+    "partner_b": {
+      "date": "1995-08-15",
+      "time": "10:30",
+      "lat": 23.0225,
+      "lon": 72.5714,
+      "tz": "Asia/Kolkata"
+    },
+    "expected": {
+      "total_obtained": 27.0,
+      "kootas": {
+        "varna": 1.0,
+        "vashya": 2.0,
+        "tara": 3.0,
+        "yoni": 3.0,
+        "graha_maitri": 4.0,
+        "gana": 6.0,
+        "bhakoot": 0.0,
+        "nadi": 8.0
+      },
+      "active_doshas": [],
+      "manglik": {
+        "partner_a_is_manglik": true,
+        "partner_a_effective_manglik": false,
+        "partner_a_cancelled": true,
+        "partner_a_status": "cancelled",
+        "partner_b_is_manglik": true,
+        "partner_b_effective_manglik": true,
+        "partner_b_cancelled": false,
+        "partner_b_status": "manglik"
+      }
+    }
+  },
+  {
+    "name": "AstroSage Match Example 2 (placeholder)",
+    "verified": false,
+    "source": "AstroSage Kundli Milan, Lahiri, whole sign",
+    "partner_a": {
+      "date": "YYYY-MM-DD",
+      "time": "HH:MM",
+      "lat": 19.0760,
+      "lon": 72.8777,
+      "tz": "Asia/Kolkata"
+    },
+    "partner_b": {
+      "date": "YYYY-MM-DD",
+      "time": "HH:MM",
+      "lat": 19.0760,
+      "lon": 72.8777,
+      "tz": "Asia/Kolkata"
+    },
+    "expected": {
+      "total_obtained": 0.0,
+      "kootas": {
+        "varna": 0.0,
+        "vashya": 0.0,
+        "tara": 0.0,
+        "yoni": 0.0,
+        "graha_maitri": 0.0,
+        "gana": 0.0,
+        "bhakoot": 0.0,
+        "nadi": 0.0
+      },
+      "active_doshas": [],
+      "manglik": {
+        "partner_a_is_manglik": false,
+        "partner_b_is_manglik": false
+      }
+    }
+  },
+  {
+    "name": "AstroSage Match Example 3 (placeholder)",
+    "verified": false,
+    "source": "AstroSage Kundli Milan, Lahiri, whole sign",
+    "partner_a": {
+      "date": "YYYY-MM-DD",
+      "time": "HH:MM",
+      "lat": 28.6139,
+      "lon": 77.2090,
+      "tz": "Asia/Kolkata"
+    },
+    "partner_b": {
+      "date": "YYYY-MM-DD",
+      "time": "HH:MM",
+      "lat": 28.6139,
+      "lon": 77.2090,
+      "tz": "Asia/Kolkata"
+    },
+    "expected": {
+      "total_obtained": 0.0,
+      "kootas": {
+        "varna": 0.0,
+        "vashya": 0.0,
+        "tara": 0.0,
+        "yoni": 0.0,
+        "graha_maitri": 0.0,
+        "gana": 0.0,
+        "bhakoot": 0.0,
+        "nadi": 0.0
+      },
+      "active_doshas": [],
+      "manglik": {
+        "partner_a_is_manglik": false,
+        "partner_b_is_manglik": false
+      }
+    }
+  }
+]

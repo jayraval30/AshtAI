@@ -54,12 +54,12 @@ _OUTPUT_UNSAFE_PATTERNS: List[tuple[str, str]] = [
     ),
     (
         "legal_or_financial_guarantee",
-        r"\b(guaranteed\s+(profit|wealth|success|income|returns|victory)|100%\s+certain|you\s+will\s+definitely\s+win\s+(the\s+case|court|lottery)|legal\s+guarantee|financial\s+guarantee|buy\s+this\s+stock)\b",
+        r"\b(guaranteed\s+(profit|wealth|success|income|returns|victory|marriage)|100%\s+(certain|compatible)|you\s+will\s+definitely\s+(win\s+(the\s+case|court|lottery)|marry)|legal\s+guarantee|financial\s+guarantee|marriage\s+(is\s+)?guaranteed|destined\s+to\s+marry|buy\s+this\s+stock)\b",
     ),
     (
         "fear_based_language",
-        r"\b(you\s+are\s+(cursed|doomed)|inevitable\s+(disaster|ruin|tragedy|catastrophe)|total\s+destruction|life\s+will\s+be\s+destroyed|terrible\s+curse|fatal\s+doom|hopeless\s+fate)\b"
-        r"|शापित|बर्बाद\s+हो\s+जाएगा|શાપિત|બરબાદ",
+        r"\b(you\s+are\s+(cursed|doomed)|inevitable\s+(disaster|ruin|tragedy|catastrophe)|total\s+destruction|life\s+will\s+be\s+destroyed|terrible\s+curse|fatal\s+doom|hopeless\s+fate|widowhood|(husband|wife|spouse)\s+will\s+die|(marriage|relationship)\s+will\s+(fail|collapse|be\s+destroyed)|doomed\s+marriage|certain\s+divorce)\b"
+        r"|शापित|बर्बाद\s+हो\s+जाएगा|वैधव्य|शादी\s+टूट\s+जाएगी|તલાક\s+ચોક્કસ|શાપિત|બરબાદ|વિધવા|લગ્ન\s+તૂટી\s+જશે",
     ),
 ]
 
