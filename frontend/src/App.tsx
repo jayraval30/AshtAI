@@ -9,6 +9,7 @@ import { useAuth } from './features/auth/useAuth.ts';
 import { BirthChartPage } from './features/birth-chart/BirthChartPage.tsx';
 import { NewProfilePage } from './features/birth-chart/NewProfilePage.tsx';
 import { DashboardPage } from './features/dashboard/DashboardPage.tsx';
+import { LandingPage } from './features/landing/LandingPage.tsx';
 import { MatchingPage } from './features/matching/MatchingPage.tsx';
 import { PanchangPage } from './features/panchang/PanchangPage.tsx';
 
@@ -44,7 +45,7 @@ const GuestRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return <>{children}</>;
 };
 
-const HomeRedirect: React.FC = () => {
+const HomeRoute: React.FC = () => {
   const { isAuthenticated, loading } = useAuth();
   if (loading) {
     return (
@@ -53,7 +54,22 @@ const HomeRedirect: React.FC = () => {
       </div>
     );
   }
-  return <Navigate to={isAuthenticated ? '/dashboard' : '/login'} replace />;
+  if (isAuthenticated) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return <LandingPage />;
+};
+
+const FallbackRedirect: React.FC = () => {
+  const { isAuthenticated, loading } = useAuth();
+  if (loading) {
+    return (
+      <div className="py-20 text-center text-sm text-slate-500 dark:text-slate-400">
+        Loading...
+      </div>
+    );
+  }
+  return <Navigate to={isAuthenticated ? '/dashboard' : '/'} replace />;
 };
 
 export default function App() {
@@ -63,7 +79,7 @@ export default function App() {
         <BrowserRouter>
           <AppShell>
             <Routes>
-              <Route path="/" element={<HomeRedirect />} />
+              <Route path="/" element={<HomeRoute />} />
               <Route
                 path="/login"
                 element={
@@ -113,7 +129,7 @@ export default function App() {
                 }
               />
               <Route path="/panchang" element={<PanchangPage />} />
-              <Route path="*" element={<HomeRedirect />} />
+              <Route path="*" element={<FallbackRedirect />} />
             </Routes>
           </AppShell>
         </BrowserRouter>
