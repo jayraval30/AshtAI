@@ -5,6 +5,7 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { MotionFade } from '../../components/ui/primitives.tsx';
 import {
   ArrowRight,
   Calendar,
@@ -78,9 +79,9 @@ export const LandingPage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-16 sm:space-y-20 pb-8">
+    <MotionFade className="space-y-16 sm:space-y-20 pb-8">
       {/* 1. Hero */}
-      <section className="relative overflow-hidden rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-6 py-12 sm:px-10 sm:py-16 lg:py-20 shadow-sm">
+      <section className="relative overflow-hidden rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-6 py-12 sm:px-10 sm:py-16 lg:py-20 shadow-card">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-indigo-500/10 dark:bg-indigo-500/15 blur-3xl"
@@ -251,6 +252,6 @@ export const LandingPage: React.FC = () => {
           </Link>
         </div>
       </section>
-    </div>
+    </MotionFade>
   );
 };

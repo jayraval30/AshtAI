@@ -33,7 +33,7 @@ export const ChartDiagram: React.FC = () => {
       {chartStyle === 'north' ? (
         <NorthIndianChart houses={[]} planets={{}} selectedHouse={null} />
       ) : (
-        <SouthIndianChart />
+        <SouthIndianChart houses={[]} planets={{}} selectedHouse={null} />
       )}
     </div>
   );

@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { UserPlus } from 'lucide-react';
+import { Card, MotionFade } from '../../components/ui/primitives.tsx';
 import type { LanguageCode } from '../../types/user.ts';
 import { useAuth } from './useAuth.ts';
 
@@ -34,15 +35,16 @@ export const RegisterPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-md mx-auto mt-8 p-6 sm:p-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-          {t('auth_register_title')}
-        </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-          {t('auth_register_subtitle')}
-        </p>
-      </div>
+    <MotionFade className="max-w-md mx-auto mt-8">
+      <Card className="p-6 sm:p-8">
+        <div className="mb-6">
+          <h1 className="font-display text-3xl font-bold text-[var(--text-primary)]">
+            {t('auth_register_title')}
+          </h1>
+          <p className="text-sm text-[var(--text-secondary)] mt-1">
+            {t('auth_register_subtitle')}
+          </p>
+        </div>
 
       {error && (
         <div className="mb-4 p-3 rounded-lg bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-sm">
@@ -115,6 +117,7 @@ export const RegisterPage: React.FC = () => {
           {t('auth_go_login')}
         </Link>
       </p>
-    </div>
+      </Card>
+    </MotionFade>
   );
 };

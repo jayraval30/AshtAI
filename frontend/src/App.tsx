@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/layout/AppShell.tsx';
 import { AuthProvider } from './context/AuthContext.tsx';
 import { ThemeProvider } from './context/ThemeContext.tsx';
+import { ToastProvider } from './context/ToastContext.tsx';
 import { LoginPage } from './features/auth/LoginPage.tsx';
 import { RegisterPage } from './features/auth/RegisterPage.tsx';
 import { useAuth } from './features/auth/useAuth.ts';
@@ -76,10 +77,11 @@ const FallbackRedirect: React.FC = () => {
 export default function App() {
   return (
     <ThemeProvider>
-      <AuthProvider>
-        <BrowserRouter>
-          <AppShell>
-            <Routes>
+      <ToastProvider>
+        <AuthProvider>
+          <BrowserRouter>
+            <AppShell>
+              <Routes>
               <Route path="/" element={<HomeRoute />} />
               <Route
                 path="/login"
@@ -143,6 +145,7 @@ export default function App() {
           </AppShell>
         </BrowserRouter>
       </AuthProvider>
+      </ToastProvider>
     </ThemeProvider>
   );
 }

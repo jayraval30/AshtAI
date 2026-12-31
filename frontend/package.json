@@ -10,7 +10,13 @@
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0"
   },
   "dependencies": {
+    "@fontsource/cormorant-garamond": "^6.0.2",
+    "@fontsource/jetbrains-mono": "^6.0.2",
+    "@fontsource/noto-sans-devanagari": "^6.0.1",
+    "@fontsource/noto-sans-gujarati": "^6.0.1",
+    "@fontsource/plus-jakarta-sans": "^6.0.2",
     "clsx": "^2.1.0",
+    "framer-motion": "^15.0.4",
     "i18next": "^23.10.1",
     "i18next-browser-languagedetector": "^7.2.0",
     "i18next-http-backend": "^2.5.0",
