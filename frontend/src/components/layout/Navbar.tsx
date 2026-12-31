@@ -30,7 +30,7 @@ export const Navbar: React.FC = () => {
   const activeLang = i18n.language.slice(0, 2);
 
   return (
-    <header className="border-b border-slate-200 dark:border-slate-800/90 bg-white/85 dark:bg-slate-900/80 backdrop-blur-md sticky top-0 z-50 transition-colors">
+    <header className="print:hidden border-b border-slate-200 dark:border-slate-800/90 bg-white/85 dark:bg-slate-900/80 backdrop-blur-md sticky top-0 z-50 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <Link
           to={isAuthenticated ? '/dashboard' : '/'}

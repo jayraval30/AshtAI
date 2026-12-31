@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import datetime
 import uuid
+from dataclasses import asdict
 from typing import Optional
 
 from fastapi import HTTPException, status
@@ -21,16 +22,20 @@ from app.engine.config import DEFAULT_SETTINGS, CalcSettings
 from app.engine.dasha_vimshottari import compute_dasha, current_periods
 from app.engine.divisional import VARGA_CODES, compute_divisional, compute_shodashvarga
 from app.engine.factors import compute_planet_dignity, is_planet_combust
-from app.engine.houses import compute_houses
-from app.engine.planets import compute_planets
+from app.engine.natal import compute_natal_snapshot
 from app.engine.schemas.chart import (
     AscendantOut,
+    AtBirthMomentOut,
+    AtSunriseOut,
+    BirthTimeSensitivityOut,
+    BoundarySensitivityOut,
     ChartInput,
     ChartResult,
     DashaPeriodOut,
     DashaSummaryOut,
     DivisionalBodyOut,
     HouseOut,
+    NatalPanchangOut,
     PlanetOut,
     ReliabilityLevel,
     VargaBodyOut,
@@ -85,9 +90,14 @@ def compute_chart(
     utc_offset_str = f"{sign}{abs_min // 60:02d}:{abs_min % 60:02d}"
 
     # ------------------------------------------------------------------ #
-    # Step 2: Planet positions                                            #
+    # Step 2 & 3: Canonical NatalSnapshot (planets, houses, panchang,    #
+    #             sensitivity, JD, sidereal time)                        #
     # ------------------------------------------------------------------ #
-    planets_raw, ephe_mode, ayanamsa_val = compute_planets(utc, settings)
+    natal = compute_natal_snapshot(utc, inp.lat, inp.lon, inp.tz, settings)
+    planets_raw = natal.planets
+    ephe_mode = natal.ephemeris_mode
+    house_result = natal.houses
+    asc_data = natal.ascendant
 
     # Actual ephemeris mode may have changed (fallback to Moshier)
     actual_settings = settings
@@ -105,12 +115,7 @@ def compute_chart(
             f"fell back to '{ephe_mode}'."
         )
 
-    # ------------------------------------------------------------------ #
-    # Step 3: Ascendant and houses                                        #
-    # ------------------------------------------------------------------ #
     planet_lons = {name: pd["longitude"] for name, pd in planets_raw.items()}
-    house_result = compute_houses(utc, inp.lat, inp.lon, actual_settings, planet_lons)
-    asc_data = house_result["ascendant"]
 
     # ------------------------------------------------------------------ #
     # Step 4: Divisional charts (D1/D9 + Shodashvarga 16 vargas)          #
@@ -119,9 +124,9 @@ def compute_chart(
     raw_vargas = compute_shodashvarga(planet_lons, asc_data["longitude"])
 
     # ------------------------------------------------------------------ #
-    # Step 5: Dasha                                                       #
+    # Step 5: Dasha (from NatalSnapshot.at_birth.moon_longitude)         #
     # ------------------------------------------------------------------ #
-    moon_lon = planets_raw["Moon"]["longitude"]
+    moon_lon = natal.at_birth.moon_longitude
     birth_date = utc.date()
     dasha_summary = compute_dasha(birth_date, moon_lon, actual_settings)
     today = datetime.date.today()
@@ -253,14 +258,29 @@ def compute_chart(
         current_antardasha=_dasha_period_out(antar_now) if antar_now else None,
     )
 
+    natal_panchang_out = NatalPanchangOut(
+        at_birth=AtBirthMomentOut(**asdict(natal.at_birth)),
+        at_sunrise=AtSunriseOut(**asdict(natal.at_sunrise)),
+    )
+    sensitivity_out = BirthTimeSensitivityOut(
+        lagna=BoundarySensitivityOut(**asdict(natal.sensitivity.lagna)),
+        moon_nakshatra=BoundarySensitivityOut(**asdict(natal.sensitivity.moon_nakshatra)),
+        moon_pada=BoundarySensitivityOut(**asdict(natal.sensitivity.moon_pada)),
+        dasha_lord=BoundarySensitivityOut(**asdict(natal.sensitivity.dasha_lord)),
+        any_within_30m=natal.sensitivity.any_within_30m,
+        warnings=list(natal.sensitivity.warnings),
+    )
+
     return ChartResult(
         engine_version=ENGINE_VERSION,
         settings=actual_settings.as_dict(),
         settings_id=actual_settings.settings_id(),
         ephemeris_mode=ephe_mode,
-        ayanamsa_value=round(ayanamsa_val, 6),
+        ayanamsa_value=natal.ayanamsa_value,
+        julian_day=natal.julian_day,
+        sidereal_time=natal.sidereal_time,
         input=inp,
-        utc_time=utc.isoformat(),
+        utc_time=natal.utc_time,
         utc_offset_used=utc_offset_str,
         warnings=warnings,
         ascendant=asc_out,
@@ -270,6 +290,8 @@ def compute_chart(
         d9=d9_out,
         vargas=vargas_out,
         dasha=dasha_out,
+        natal_panchang=natal_panchang_out,
+        sensitivity=sensitivity_out,
         houses_reliability=houses_reliability,
         d9_reliability=d9_reliability,
         moon_nakshatra_reliability=moon_nak_reliability,

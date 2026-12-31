@@ -11,7 +11,18 @@ from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
-__all__ = ["ChartInput", "ChartResult", "PlanetOut", "AscendantOut", "HouseOut"]
+__all__ = [
+    "ChartInput",
+    "ChartResult",
+    "PlanetOut",
+    "AscendantOut",
+    "HouseOut",
+    "AtBirthMomentOut",
+    "AtSunriseOut",
+    "NatalPanchangOut",
+    "BoundarySensitivityOut",
+    "BirthTimeSensitivityOut",
+]
 
 BirthTimeAccuracy = Literal["exact", "approximate_15m", "approximate_1h", "unknown"]
 ReliabilityLevel = Literal["high", "medium", "low"]
@@ -161,6 +172,71 @@ class DashaSummaryOut(BaseModel):
     current_antardasha: Optional[DashaPeriodOut] = None
 
 
+class AtBirthMomentOut(BaseModel):
+    """Astrological values computed strictly at the exact birth instant."""
+
+    sun_longitude: float
+    moon_longitude: float
+    moon_sign_index: int
+    moon_sign: str
+    moon_sign_sa: str
+    moon_sign_gu: str
+    moon_sign_hi: str
+    moon_nakshatra_index: int
+    moon_nakshatra_number: int
+    moon_nakshatra: str
+    moon_nakshatra_sa: str
+    moon_nakshatra_gu: str
+    moon_nakshatra_hi: str
+    moon_pada: int
+    moon_nakshatra_lord: str
+    tithi_number: int
+    tithi_paksha: Literal["Shukla", "Krishna"]
+    tithi_name: str
+    tithi_short_name: str
+    yoga_index: int
+    yoga_name: str
+    karana_index: int
+    karana_name: str
+
+
+class AtSunriseOut(BaseModel):
+    """Sunrise-anchored Vedic day values (separate from birth-instant values)."""
+
+    vara_at_sunrise: dict[str, Any]
+    sunrise: Optional[str] = None
+    sunset: Optional[str] = None
+
+
+class NatalPanchangOut(BaseModel):
+    """Explicitly separated birth-instant and sunrise-anchored natal panchang."""
+
+    at_birth: AtBirthMomentOut
+    at_sunrise: AtSunriseOut
+
+
+class BoundarySensitivityOut(BaseModel):
+    """Nearest boundary distance and birth-time sensitivity for one factor."""
+
+    current_value: str
+    adjacent_value: str
+    distance_deg: float
+    minutes_to_change: float
+    direction: Literal["earlier", "later"]
+    within_30m: bool
+
+
+class BirthTimeSensitivityOut(BaseModel):
+    """Birth-time sensitivity across Lagna, Moon nakshatra, pada, and dasha lord."""
+
+    lagna: BoundarySensitivityOut
+    moon_nakshatra: BoundarySensitivityOut
+    moon_pada: BoundarySensitivityOut
+    dasha_lord: BoundarySensitivityOut
+    any_within_30m: bool = False
+    warnings: list[str] = Field(default_factory=list)
+
+
 class ChartResult(BaseModel):
     """Full birth chart calculation result."""
 
@@ -170,6 +246,8 @@ class ChartResult(BaseModel):
     settings_id: str
     ephemeris_mode: str
     ayanamsa_value: float
+    julian_day: float = 0.0
+    sidereal_time: str = "00:00:00"
 
     # Input echo
     input: ChartInput
@@ -191,6 +269,10 @@ class ChartResult(BaseModel):
 
     # Dasha
     dasha: DashaSummaryOut
+
+    # Canonical natal panchang (AtBirthMoment vs AtSunrise) & sensitivity
+    natal_panchang: Optional[NatalPanchangOut] = None
+    sensitivity: Optional[BirthTimeSensitivityOut] = None
 
     # Reliability flags for time-sensitive fields
     houses_reliability: ReliabilityLevel = "high"

@@ -8,5 +8,75 @@
 
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell,
+    'Noto Sans Gujarati', 'Noto Sans Devanagari', 'Nirmala UI', 'Shruti', 'Mangal', sans-serif;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell,
+      'Noto Sans Gujarati', 'Noto Sans Devanagari', 'Nirmala UI', 'Shruti', 'Mangal', sans-serif !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .report-root {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .report-page-break {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  .report-card,
+  .report-section,
+  .report-root table,
+  .report-root tr,
+  .report-root svg {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Ensure North Indian chart SVG text and strokes stay high-contrast in dark mode print */
+  .report-chart-box {
+    background: #fffbeb !important;
+    border-color: #4f46e5 !important;
+    box-shadow: none !important;
+  }
+
+  .report-chart-box svg polygon {
+    stroke: #64748b !important;
+    fill: transparent !important;
+  }
+
+  .report-chart-box svg rect,
+  .report-chart-box svg polygon:last-of-type {
+    stroke: #4f46e5 !important;
+  }
+
+  .report-chart-box svg text {
+    fill: #0f172a !important;
+  }
+
+  .report-chart-box svg text.fill-amber-600 {
+    fill: #b45309 !important;
+  }
 }

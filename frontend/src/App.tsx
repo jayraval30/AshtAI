@@ -7,6 +7,7 @@ import { LoginPage } from './features/auth/LoginPage.tsx';
 import { RegisterPage } from './features/auth/RegisterPage.tsx';
 import { useAuth } from './features/auth/useAuth.ts';
 import { BirthChartPage } from './features/birth-chart/BirthChartPage.tsx';
+import { LifeReportPage } from './features/birth-chart/LifeReportPage.tsx';
 import { NewProfilePage } from './features/birth-chart/NewProfilePage.tsx';
 import { DashboardPage } from './features/dashboard/DashboardPage.tsx';
 import { LandingPage } from './features/landing/LandingPage.tsx';
@@ -117,6 +118,14 @@ export default function App() {
                 element={
                   <ProtectedRoute>
                     <BirthChartPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/profiles/:id/report"
+                element={
+                  <ProtectedRoute>
+                    <LifeReportPage />
                   </ProtectedRoute>
                 }
               />

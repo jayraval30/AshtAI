@@ -27,6 +27,12 @@ import swisseph as swe
 from app.engine.config import DEFAULT_SETTINGS, CalcSettings
 from app.engine.ephemeris import init_ephemeris
 from app.engine.nakshatra import NAKSHATRAS, SIGNS, get_nakshatra_info, sign_from_longitude
+from app.engine.natal import (
+    TITHI_NAMES,
+    VARA_INFO,
+    YOGA_NAMES,
+    karana_name,
+)
 
 __all__ = [
     "PanchangPeriod",
@@ -39,89 +45,6 @@ __all__ = [
 _POLAR_LATITUDE_LIMIT = 66.0
 _NAK_SPAN = 360.0 / 27.0
 _PADA_SPAN = 360.0 / 108.0
-
-VARA_INFO: tuple[dict[str, str], ...] = (
-    {"en": "Monday (Somavara)", "sa": "Somavara", "gu": "સોમવાર", "hi": "सोमवार"},
-    {"en": "Tuesday (Mangalavara)", "sa": "Mangalavara", "gu": "મંગળવાર", "hi": "मंगलवार"},
-    {"en": "Wednesday (Budhavara)", "sa": "Budhavara", "gu": "બુધવાર", "hi": "बुधवार"},
-    {"en": "Thursday (Guruvara)", "sa": "Guruvara", "gu": "ગુરુવાર", "hi": "गुरुवार"},
-    {"en": "Friday (Shukravara)", "sa": "Shukravara", "gu": "શુક્રવાર", "hi": "शुक्रवार"},
-    {"en": "Saturday (Shanivara)", "sa": "Shanivara", "gu": "શનિવાર", "hi": "शनिवार"},
-    {"en": "Sunday (Ravivara)", "sa": "Ravivara", "gu": "રવિવાર", "hi": "रविवार"},
-)
-
-TITHI_NAMES: tuple[str, ...] = (
-    "Pratipada",
-    "Dwitiya",
-    "Tritiya",
-    "Chaturthi",
-    "Panchami",
-    "Shashthi",
-    "Saptami",
-    "Ashtami",
-    "Navami",
-    "Dashami",
-    "Ekadashi",
-    "Dwadashi",
-    "Trayodashi",
-    "Chaturdashi",
-    "Purnima",
-    "Pratipada",
-    "Dwitiya",
-    "Tritiya",
-    "Chaturthi",
-    "Panchami",
-    "Shashthi",
-    "Saptami",
-    "Ashtami",
-    "Navami",
-    "Dashami",
-    "Ekadashi",
-    "Dwadashi",
-    "Trayodashi",
-    "Chaturdashi",
-    "Amavasya",
-)
-
-YOGA_NAMES: tuple[str, ...] = (
-    "Vishkambha",
-    "Priti",
-    "Ayushman",
-    "Saubhagya",
-    "Shobhana",
-    "Atiganda",
-    "Sukarma",
-    "Dhriti",
-    "Shula",
-    "Ganda",
-    "Vriddhi",
-    "Dhruva",
-    "Vyaghata",
-    "Harshana",
-    "Vajra",
-    "Siddhi",
-    "Vyatipata",
-    "Variyana",
-    "Parigha",
-    "Shiva",
-    "Siddha",
-    "Sadhya",
-    "Shubha",
-    "Shukla",
-    "Brahma",
-    "Indra",
-    "Vaidhriti",
-)
-
-MOVABLE_KARANAS: tuple[str, ...] = (
-    "Bava",
-    "Balava",
-    "Kaulava",
-    "Taitila",
-    "Garaja",
-    "Vanija",
-    "Vishti",
-)
 
 # 1-indexed daytime 1/8th slot by weekday (0=Mon .. 6=Sun)
 _RAHU_SLOT = {0: 2, 1: 7, 2: 5, 3: 6, 4: 4, 5: 3, 6: 8}
@@ -297,15 +220,7 @@ def _find_crossing(
 
 
 def _karana_name(karana_num: int) -> str:
-    if karana_num == 1:
-        return "Kimstughna"
-    if karana_num == 58:
-        return "Shakuni"
-    if karana_num == 59:
-        return "Chatushpada"
-    if karana_num == 60:
-        return "Nagava"
-    return MOVABLE_KARANAS[(karana_num - 2) % 7]
+    return karana_name(karana_num)
 
 
 def _slot_period(

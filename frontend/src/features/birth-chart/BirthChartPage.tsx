@@ -5,7 +5,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, ArrowLeft, Calendar, Clock, MapPin } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Calendar, Clock, FileDown, MapPin } from 'lucide-react';
 import { chartsApi } from '../../api/charts.api.ts';
 import { profilesApi } from '../../api/profiles.api.ts';
 import { NorthIndianChart } from '../../components/chart/NorthIndianChart.tsx';
@@ -22,6 +22,8 @@ import {
 } from '../../lib/vargaMeta.ts';
 import type { ChartSnapshot, PlanetOut, VargaChartOut } from '../../types/chart.ts';
 import type { BirthProfile } from '../../types/user.ts';
+import { BirthTimeSensitivityCard } from './BirthTimeSensitivityCard.tsx';
+import { CalculationPassportCard } from './CalculationPassportCard.tsx';
 import { ChartReadingCard } from './ChartReadingCard.tsx';
 import { DashaTable } from './DashaTable.tsx';
 import { DoshasSection } from './DoshasSection.tsx';
@@ -174,6 +176,13 @@ export const BirthChartPage: React.FC = () => {
           <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">
             {t('chart_meta_utc')}: {chart.utc_offset_used}
           </span>
+          <Link
+            to={`/profiles/${snapshot.profile_id}/report`}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-sm transition-colors"
+          >
+            <FileDown className="w-3.5 h-3.5" />
+            {t('report_download_btn')}
+          </Link>
         </div>
       </div>
 
@@ -539,6 +548,12 @@ export const BirthChartPage: React.FC = () => {
 
       {/* Vimshottari Dasha Table */}
       <DashaTable dasha={chart.dasha} />
+
+      {/* Birth-Time Sensitivity & Calculation Passport */}
+      {chart.sensitivity && (
+        <BirthTimeSensitivityCard sensitivity={chart.sensitivity} />
+      )}
+      <CalculationPassportCard chart={chart} />
 
       {/* Grounded AI Chart Reading */}
       <ChartReadingCard profileId={snapshot.profile_id} />
