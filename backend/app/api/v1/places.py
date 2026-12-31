@@ -1,5 +1,5 @@
 """
-Places and offline geocoding autocomplete endpoints.
+Places and worldwide geocoding autocomplete endpoints.
 """
 from typing import List
 
@@ -18,6 +18,6 @@ async def search_places(
     q: str = Query(..., min_length=1, description="Place search query"),
     db: AsyncSession = Depends(get_db),
 ):
-    """Searches coordinates and timezones for cities and places offline."""
+    """Searches worldwide cities, towns, and villages via Open-Meteo with local fallback."""
     service = PlaceService(db=db)
     return await service.search_places(q)

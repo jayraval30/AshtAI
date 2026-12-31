@@ -24,6 +24,7 @@ import type { ChartSnapshot, PlanetOut, VargaChartOut } from '../../types/chart.
 import type { BirthProfile } from '../../types/user.ts';
 import { ChartReadingCard } from './ChartReadingCard.tsx';
 import { DashaTable } from './DashaTable.tsx';
+import { DoshasSection } from './DoshasSection.tsx';
 
 const PLANET_DISPLAY_ORDER = [
   'Sun',
@@ -47,6 +48,7 @@ export const BirthChartPage: React.FC = () => {
   const [vargasMap, setVargasMap] = useState<Record<string, VargaChartOut>>({});
   const [selectedVarga, setSelectedVarga] = useState<VargaCode>('D1');
   const [selectedHouse, setSelectedHouse] = useState<number>(1);
+  const [activeTab, setActiveTab] = useState<'chart' | 'doshas'>('chart');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -230,6 +232,44 @@ export const BirthChartPage: React.FC = () => {
         </div>
       )}
 
+      {/* Chart / Doshas Tab Switcher */}
+      <div
+        className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700"
+        role="tablist"
+        aria-label={t('chart_title')}
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'chart'}
+          onClick={() => setActiveTab('chart')}
+          className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors ${
+            activeTab === 'chart'
+              ? 'bg-indigo-600 text-white shadow-sm'
+              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+          }`}
+        >
+          {t('chart_tab_overview')}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'doshas'}
+          onClick={() => setActiveTab('doshas')}
+          className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors ${
+            activeTab === 'doshas'
+              ? 'bg-indigo-600 text-white shadow-sm'
+              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+          }`}
+        >
+          {t('chart_tab_doshas')}
+        </button>
+      </div>
+
+      {activeTab === 'doshas' ? (
+        <DoshasSection profileId={snapshot.profile_id} />
+      ) : (
+      <>
       {/* Varga Selector (Shodashvarga: 16 Divisional Charts) */}
       <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
@@ -502,6 +542,8 @@ export const BirthChartPage: React.FC = () => {
 
       {/* Grounded AI Chart Reading */}
       <ChartReadingCard profileId={snapshot.profile_id} />
+      </>
+      )}
     </div>
   );
 };

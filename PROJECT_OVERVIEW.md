@@ -66,18 +66,18 @@ PostgreSQL (+pgvector)   (Optional Redis)    Local Ollama / Free Groq API
 ## 6. Modules and responsibilities
 
 ### frontend
-Dashboard, birth form with place search, chart diagram (South and North Indian styles), clickable planets and houses, AI chat with a "Why this?" panel and sources, prediction timeline, journal, matching, Panchang, rectification wizard, pricing, settings (language, export, delete).
+Public landing page (`/`), auth (`/login`, `/register`), dashboard (profiles + Today Panchang & Daily Gochara card), birth form with offline place search, North Indian chart diagram (D1 + 16 Shodashvarga D1–D60 selector), clickable houses and planetary table (dignity & combustion), Vimshottari Mahadasha/Antardasha timeline, grounded AI Chart Reading with "Why this?" factor evidence, Kundali Matching (`/matching` with 36-Guna Ashtakoota table, gauge, doshas & cancellations, Manglik from Lagna/Moon/Venus, optional AI summary), and extended Panchang (`/panchang`). Dark/light theme toggle and English, Gujarati, and Hindi switching. *(Planned/stubbed views: timeline page, AI chat page, journal, rectification wizard, pricing, settings.)*
 
 ### backend/app/api and services
 Auth and JWT refresh, users, birth profiles, place lookup and timezone storage, chart snapshots, timeline entries, ask flow (engine then ai then save), prediction and chat storage, journal and outcome reports, matching, Panchang, subscriptions and entitlements (all free tier; paid billing deferred), rate limiting, admin endpoints for rules and knowledge, audit logs, data export and account deletion.
 
 ### backend/app/engine
-Deterministic chart math: planets, signs, degrees, retrograde, ascendant, houses, nakshatra and pada, Vimshottari dasha, transits, divisional charts (D1, D9, D10 first), Panchang, Ashtakoota matching, rectification helpers, timezone conversion including historical India rules and offline timezone coordinate resolution. Returns structured data plus engine version and settings used. Tested against reference charts in `tests/engine/reference_charts`.
+Deterministic Vedic math (`ENGINE_VERSION = "1.2.0"`): planets, signs, degrees, retrograde, ascendant, whole-sign houses, nakshatra and pada, Shodashvarga divisional charts (all 16 charts D1–D60), Parashari factors (house lords, dignities, combustion, aspects, yogas), Vimshottari dasha, Gochara transits, extended Panchang (sunrise/sunset, topocentric moonrise/moonset, 5 limbs, Muhurtas, Ravi & Sarvartha Siddhi yogas, Bhadra, Chandrabalam, Tarabalam, pada transitions), Ashtakoota matching (36 Gunas, Nadi/Bhakoot/Gana doshas & cancellations, Manglik from Lagna/Moon/Venus), timezone conversion including historical India rules, and offline timezone coordinate resolution. Remaining stub: `rectification.py`. Tested against AstroSage reference charts (`tests/engine/reference_charts/`), AstroSage reference matches (`tests/engine/reference_matches/`), and Drik Panchang values (`tests/engine/test_panchang.py`).
 
 ### backend/app/ai
-Pipeline: classify question, select factors, evaluate YAML rules, retrieve sources (local vector plus full text plus metadata filter, then optional local reranker), compose the LLM request, call the LLM (Ollama/Groq/Gemini/OpenRouter with response cache), validate, return structured output. Output languages: en, gu, hi.
+Pipelines: grounded chart reading (`reading_v2`), daily Gochara transit horoscope (`daily_v1`), and Kundli matching summary (`matching_v1`), plus question classification, YAML rules, local RAG retrieval, LLM client (Ollama/Groq/Gemini/OpenRouter), and safety/hedging/native-language validators. Output languages: `en`, `gu`, `hi`.
 
-Response fields: `interpretation`, `time_period`, `supporting_rules[]`, `sources[]`, `limitations[]`, `follow_up_questions[]`, `confidence_notes`.
+Chart/Daily/Matching AI responses return structured factor-cited claims (`evidence[]` + localized `evidence_labels[]`) and a disclaimer, with deterministic safe fallbacks and strict prohibitions on certainty, marriage guarantees, fear language, death, medical diagnosis, or legal/financial advice.
 
 ## 7. Prediction pipeline (9 steps)
 
@@ -110,6 +110,9 @@ If evidence is thin or birth time is unreliable, ask for clarification or state 
 | rule_versions | versioned rule body, review status |
 | knowledge_documents | source, author, edition, tradition, language, licence, review status |
 | knowledge_chunks | text, metadata, embedding (vector), tsvector |
+| chart_readings | cached grounded AI chart readings (snapshot, language, focus, prompt_version) |
+| daily_readings | cached daily Gochara horoscopes (profile, date, language, prompt_version) |
+| match_results | cached Ashtakoota + Manglik results & optional AI narratives |
 | predictions | question, answer JSON, snapshot id, versions, timestamp |
 | prediction_evidence | prediction id, rule ids, chunk ids |
 | chat_sessions, chat_messages | conversations |
@@ -125,13 +128,14 @@ Rules: UUID primary keys, created_at and updated_at everywhere, snapshots and pr
 - Health: `GET /health`
 - Auth: `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`
 - Me: `GET /me`, `PATCH /me`, `GET /me/export`, `DELETE /me`
-- Profiles: `POST|GET|PATCH|DELETE /profiles`, `GET /places/search?q=` (offline)
-- Charts: `POST /charts` (calculate and snapshot), `GET /charts/{id}`
+- Profiles: `POST|GET /profiles`, `GET|PATCH|DELETE /profiles/{id}`, `GET /places?q=` (offline)
+- Charts: `POST /charts/preview` (stateless, public), `POST|GET /profiles/{id}/chart`, `GET /profiles/{id}/vargas`, `POST /charts`, `GET /charts/{id}`
+- Readings & Daily: `GET|POST /profiles/{id}/reading`, `GET|POST /profiles/{id}/daily`
 - Timeline: `GET /profiles/{id}/timeline?from=&to=`
 - Ask: `POST /ask`, `GET /chat/sessions`, `GET /chat/sessions/{id}`
 - Predictions and journal: `GET /predictions`, `GET /predictions/{id}`, `POST /predictions/{id}/outcome`, `POST /feedback`
-- Matching: `POST /matching`
-- Panchang: `GET /panchang?date=&place=`
+- Matching: `POST /matching` (`{profile_a_id, profile_b_id, language, include_narrative}`)
+- Panchang: `GET /panchang?date=&place_id=&place=` (public, cached per day + place)
 - Rectification: `POST /rectification`
 - Billing (Deferred): `GET /plans`, `POST /subscriptions` (`# DEFERRED: paid`, returns 501), `POST /webhooks/payment` (`# DEFERRED: paid`, returns 501)
 - Admin: `/admin/rules`, `/admin/knowledge` (admin role only)
@@ -154,9 +158,9 @@ There are no internal HTTP APIs. Engine and AI are Python modules called by serv
 
 ### frontend/src
 - `api/` one file per backend area, shared `client.ts` with auth header and error handling
-- `features/` one folder per product area (auth, dashboard, birth-chart, ai-astrologer, timeline, journal, matching, panchang, rectification, billing, settings)
+- `features/` one folder per product area (landing, auth, dashboard, birth-chart, ai-astrologer, timeline, journal, matching, panchang, rectification, billing, settings)
 - `components/ui` reusable UI parts, `components/layout` shell, `components/chart` chart drawings
-- `i18n/` setup; `public/locales/{en,gu,hi}` translation files
+- `i18n/` setup and `en`/`gu`/`hi` UI translations (`i18n.ts`); `lib/astroLocale.ts` localized signs/planets/nakshatras
 - `store/` auth and profile state, `types/` shared types, `lib/` helpers
 
 ### backend
@@ -169,12 +173,12 @@ There are no internal HTTP APIs. Engine and AI are Python modules called by serv
 - `app/ai/` pipeline, rules, rag (local embeddings, optional reranker), llm (Ollama/Groq/Gemini/OpenRouter), safety
 - `app/notifications/` notification stubs (none, email, telegram)
 - `ai_assets/rules/` versioned YAML rules; `ai_assets/knowledge/` source list and corpus
-- `alembic/versions/` migrations 0001 to 0008
-- `tests/api`, `tests/engine` (with `reference_charts/`), `tests/ai`
+- `alembic/versions/` migrations 0001 to 0012
+- `tests/api`, `tests/engine` (with `reference_charts/` and `reference_matches/`), `tests/ai`
 
 ## 11. Languages
 
-UI strings live in `frontend/public/locales/{en,gu,hi}/common.json`. AI answers are generated in the user's language by the `ai` module. Keep Sanskrit terms (dasha, nakshatra, yoga) consistent across languages using a glossary in `backend/ai_assets/knowledge/`.
+UI strings live in `frontend/src/i18n/i18n.ts`, with localized zodiac/planet/nakshatra lookup tables in `frontend/src/lib/astroLocale.ts`. AI answers are generated in `en`, `gu`, or `hi` and normalized via `backend/app/ai/pipeline/translate.py`. Keep Sanskrit terms (dasha, nakshatra, yoga) consistent across languages using the translation tables and `backend/ai_assets/knowledge/`.
 
 ## 12. Evaluation
 
@@ -182,17 +186,15 @@ Measure separately: calculation match rate against reference charts, retrieval r
 
 ## 13. Build order (no time estimates)
 
-1. Engine: auth, birth profile, `app/engine`, chart UI. Gate: reference charts match.
-   **Status: Engine core implemented (v1.0.0); reference chart verification pending user data.**
-   Implemented: `ephemeris.py`, `planets.py`, `houses.py`, `nakshatra.py`, `divisional.py`,
-   `dasha_vimshottari.py`, `transits.py`, `timezone.py`, `config.py`, schemas, chart service,
-   `POST /api/v1/charts/preview` (stateless, public).
-   Stubs (planned): `panchang.py`, `ashtakoota.py`, `rectification.py`, D10.
-2. Brain: knowledge ingestion, rules, RAG, cited answers. Gate: citation and honesty bars met.
-3. MVP: timeline, three languages, free tier, small beta.
-4. Retention: Panchang alerts, journal, matching.
-5. Revenue: reports, rectification wizard, paid billing (when ready to monetize).
-6. Scale: Muhurta, voice, astrologer tools, hardening, expert review.
+1. **Phase 1–2 — Engine & Core**: Implemented (`ENGINE_VERSION = "1.2.0"`).
+   Implemented: `ephemeris.py`, `planets.py`, `houses.py`, `nakshatra.py`, `divisional.py` (D1–D60 Shodashvarga), `factors.py`, `dasha_vimshottari.py`, `transits.py`, `timezone.py`, `config.py`, chart service, `POST /api/v1/charts/preview`, and `POST|GET /api/v1/profiles/{id}/chart`. All 3 AstroSage reference charts in `tests/engine/reference_charts/` are verified and passing.
+2. **Phase 3 — Grounded AI Readings & Multilingual UI**: Implemented.
+   Implemented: `GET|POST /api/v1/profiles/{id}/reading`, `chart_readings` DB cache, safety/hedging/native-language validators, deterministic safe fallback, Birth Chart & Dashboard UI in `en`/`gu`/`hi`.
+3. **Phase 4A–4B — Extended Panchang & Daily Gochara**: Implemented.
+   Implemented: `panchang.py` (sunrise/sunset via `swe.rise_trans` upper-limb + refraction, topocentric moonrise/moonset, 5 limbs, Brahma/Abhijit/Vijaya/Godhuli/Nishita/Dur Muhurtam, Bhadra, Ravi & Sarvartha Siddhi yogas, Chandrabalam, Tarabalam, Sun/Moon pada transitions; verified against Drik Panchang), `GET /api/v1/panchang`, `GET|POST /api/v1/profiles/{id}/daily`, `daily_readings` DB cache, Panchang page, and Dashboard Today card.
+4. **Phase 4C — Kundli Matching & Public Landing**: Implemented.
+   Implemented: `ashtakoota.py` (36-point Ashtakoota, Nadi/Bhakoot/Gana doshas + cancellations, Manglik from Lagna/Moon/Venus + cancellations), `POST /api/v1/matching`, `match_results` DB cache, optional grounded matching narrative, Matching UI (`/matching`), and public Landing Page (`/`) with SEO/Open Graph tags. 1 of 3 AstroSage reference matches in `tests/engine/reference_matches/` verified; 2 placeholders pending user data.
+5. **Next / Remaining**: Verify remaining 2 AstroSage match examples, complete `rectification.py` & Rectification Wizard, wire Prediction Timeline / Journal / Settings pages, paid billing (when ready to monetize), and production hardening.
 
 ## 14. Out of scope for now
 

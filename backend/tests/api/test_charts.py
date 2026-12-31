@@ -2,7 +2,9 @@
 Tests for profile chart snapshot computation, caching, retrieval, and place search.
 """
 import asyncio
+from unittest.mock import patch
 
+import httpx
 import pytest
 from sqlalchemy import func, select
 
@@ -151,8 +153,14 @@ async def test_profile_chart_owner_scoping(async_client):
 
 @pytest.mark.asyncio
 async def test_places_search_offline(async_client):
-    """GET /api/v1/places?q= returns name, lat, lon, timezone using offline data + timezonefinder."""
-    resp = await async_client.get("/api/v1/places", params={"q": "Ahmedabad"})
+    """GET /api/v1/places?q= falls back to offline data + timezonefinder when external API is unreachable."""
+    def _failing_client():
+        def handler(request: httpx.Request) -> httpx.Response:
+            raise httpx.ConnectError("offline", request=request)
+        return httpx.AsyncClient(transport=httpx.MockTransport(handler))
+
+    with patch("app.services.geocoding._create_http_client", _failing_client):
+        resp = await async_client.get("/api/v1/places", params={"q": "Ahmedabad"})
     assert resp.status_code == 200
     results = resp.json()
     assert len(results) >= 1

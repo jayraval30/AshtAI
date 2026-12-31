@@ -1,11 +1,18 @@
 """
-Offline GeoNames Place Search Service.
-Resolves city names to geographic coordinates (latitude, longitude) and IANA timezones
-using offline GeoNames records and timezonefinder, with zero paid APIs.
+Place Search & Resolution Service.
+
+Searches worldwide cities, towns, and villages via the free Open-Meteo
+Geocoding API (cached in memory for 24h) and falls back to the local
+PostgreSQL `places` table + embedded catalog + `timezonefinder` if the
+external API fails.
 """
+from __future__ import annotations
+
+import logging
 import re
 from typing import Any, Dict, List, Optional
 
+from cachetools import TTLCache
 from fastapi import HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy import or_, select
@@ -13,8 +20,20 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from timezonefinder import TimezoneFinder
 
 from app.models.place import Place
+from app.services.geocoding import fetch_open_meteo_places
+
+logger = logging.getLogger(__name__)
 
 _tf_instance: Optional[TimezoneFinder] = None
+
+# Cache resolved PlaceOut objects by place_id so Panchang / other callers
+# can resolve "openmeteo:<id>" selections cleanly for 24h.
+_place_by_id_cache: TTLCache[str, Dict[str, Any]] = TTLCache(maxsize=4096, ttl=86400)
+
+
+def clear_place_id_cache() -> None:
+    """Clear resolved place-by-id cache (primarily for tests)."""
+    _place_by_id_cache.clear()
 
 
 def _get_timezone_finder() -> TimezoneFinder:
@@ -38,13 +57,13 @@ class PlaceOut(BaseModel):
     timezone: str
 
 
-def _slugify_place(name: str, country: str = "") -> str:
+def _slugify_place(name: str, country: str = "", prefix: str = "offline") -> str:
     raw = f"{name}-{country}".strip().lower() if country else name.strip().lower()
     slug = re.sub(r"[^a-z0-9]+", "-", raw).strip("-")
-    return f"offline:{slug}"
+    return f"{prefix}:{slug}"
 
 
-# Embedded offline GeoNames city catalog (India + major world cities)
+# Embedded offline GeoNames city catalog (fallback when external geocoding fails)
 DEFAULT_OFFLINE_PLACES: List[Dict[str, Any]] = [
     {"name": "Ahmedabad", "state": "Gujarat", "country": "India", "lat": 23.0225, "long": 72.5714, "timezone": "Asia/Kolkata"},
     {"name": "Surat", "state": "Gujarat", "country": "India", "lat": 21.1702, "long": 72.8311, "timezone": "Asia/Kolkata"},
@@ -133,18 +152,14 @@ def _format_display_name(name: str, state: Optional[str], country: str) -> str:
 
 
 class PlaceService:
-    """Offline place lookup service combining GeoNames data and timezonefinder."""
+    """Worldwide geocoding via Open-Meteo with local DB/catalog + timezonefinder fallback."""
 
     def __init__(self, db: Optional[AsyncSession] = None):
         self.db = db
 
-    async def search_places(self, query: str, limit: int = 10) -> List[PlaceOut]:
-        """Searches offline place records by name/state/country and resolves timezones."""
-        cleaned = query.strip()
-        if not cleaned:
-            return []
+    async def _search_local_places(self, cleaned: str, limit: int = 10) -> List[PlaceOut]:
+        """Fallback search across PostgreSQL `places` table and embedded catalog."""
         cleaned_lower = cleaned.lower()
-
         results: List[PlaceOut] = []
         seen_keys: set[tuple[str, float, float]] = set()
 
@@ -166,7 +181,6 @@ class PlaceService:
             pid = place_id or _slugify_place(city_name, country)
             results.append(PlaceOut(id=pid, name=display_name, lat=lat, lon=lon, timezone=tz))
 
-        # 1. Query PostgreSQL 'places' table if DB session is available
         if self.db is not None:
             try:
                 stmt = (
@@ -181,7 +195,6 @@ class PlaceService:
                     .limit(limit * 2)
                 )
                 rows = (await self.db.execute(stmt)).scalars().all()
-                # Prioritize prefix matches on city name
                 rows_sorted = sorted(
                     rows,
                     key=lambda r: (
@@ -198,7 +211,6 @@ class PlaceService:
             except Exception:
                 pass
 
-        # 2. Search embedded offline GeoNames catalog
         catalog_matches = [
             p
             for p in DEFAULT_OFFLINE_PLACES
@@ -221,14 +233,60 @@ class PlaceService:
 
         return results[:limit]
 
+    async def search_places(self, query: str, limit: int = 10) -> List[PlaceOut]:
+        """Search places via Open-Meteo Geocoding API, falling back to local catalog on error."""
+        cleaned = query.strip()
+        if not cleaned:
+            return []
+
+        try:
+            remote_items = await fetch_open_meteo_places(cleaned, count=limit)
+            results: List[PlaceOut] = []
+            seen_keys: set[tuple[str, float, float]] = set()
+            for item in remote_items:
+                display_name = _format_display_name(
+                    item["name"], item.get("admin1"), item.get("country") or ""
+                )
+                lat = float(item["latitude"])
+                lon = float(item["longitude"])
+                dedup_key = (display_name.lower(), round(lat, 3), round(lon, 3))
+                if dedup_key in seen_keys:
+                    continue
+                seen_keys.add(dedup_key)
+
+                tz = item.get("timezone") or resolve_timezone(lat, lon)
+                raw_id = item.get("id")
+                pid = (
+                    f"openmeteo:{raw_id}"
+                    if raw_id is not None
+                    else _slugify_place(item["name"], item.get("country") or "", prefix="openmeteo")
+                )
+                out = PlaceOut(id=pid, name=display_name, lat=lat, lon=lon, timezone=tz)
+                _place_by_id_cache[pid] = out.model_dump()
+                results.append(out)
+                if len(results) >= limit:
+                    break
+            return results
+        except Exception as exc:
+            logger.warning(
+                "Open-Meteo geocoding failed for %r (%s); falling back to local list",
+                cleaned,
+                exc,
+            )
+            return await self._search_local_places(cleaned, limit=limit)
+
     async def resolve_place(
         self,
         place_id: Optional[str] = None,
         place_query: Optional[str] = None,
     ) -> PlaceOut:
-        """Resolves a DB integer place_id, offline slug (e.g. 'offline:ahmedabad-india'), or city query."""
+        """Resolves a DB integer place_id, cached openmeteo/offline ID, or city query."""
         if place_id:
             cleaned_id = place_id.strip()
+            cached_place = _place_by_id_cache.get(cleaned_id)
+            if cached_place:
+                return PlaceOut.model_validate(cached_place)
+
             if cleaned_id.isdigit() and self.db is not None:
                 row = (
                     await self.db.execute(select(Place).where(Place.id == int(cleaned_id)))
@@ -259,6 +317,12 @@ class PlaceService:
                         lon=item["long"],
                         timezone=tz,
                     )
+
+            if cleaned_id.lower().startswith(("offline:", "openmeteo:")):
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail=f"Place '{place_id}' not found.",
+                )
 
             matches = await self.search_places(cleaned_id, limit=1)
             if matches:

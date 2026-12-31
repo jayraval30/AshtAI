@@ -3,12 +3,14 @@
  * Deduplicates concurrent in-flight reading requests (e.g. React StrictMode double-mounts).
  */
 import type { ChartSnapshot, VargasResponse } from '../types/chart.ts';
+import type { DoshasResponse } from '../types/doshas.ts';
 import type { ChartReadingResponse, ReadingFocus } from '../types/reading.ts';
 import type { LanguageCode } from '../types/user.ts';
 import { apiClient } from './client.ts';
 
 const inFlightReadingGets = new Map<string, Promise<ChartReadingResponse | undefined>>();
 const inFlightReadingPosts = new Map<string, Promise<ChartReadingResponse>>();
+const inFlightDoshaPosts = new Map<string, Promise<DoshasResponse>>();
 
 export const chartsApi = {
   computeForProfile: async (profileId: string) =>
@@ -20,6 +22,21 @@ export const chartsApi = {
   getVargas: async (profileId: string, codes?: string[]) => {
     const query = codes && codes.length > 0 ? `?codes=${encodeURIComponent(codes.join(','))}` : '';
     return apiClient<VargasResponse>(`/profiles/${profileId}/vargas${query}`);
+  },
+  computeDoshas: (profileId: string, date?: string): Promise<DoshasResponse> => {
+    const key = `${profileId}:${date || 'today'}`;
+    const existing = inFlightDoshaPosts.get(key);
+    if (existing) {
+      return existing;
+    }
+    const query = date ? `?date=${encodeURIComponent(date)}` : '';
+    const promise = apiClient<DoshasResponse>(`/profiles/${profileId}/doshas${query}`, {
+      method: 'POST',
+    }).finally(() => {
+      inFlightDoshaPosts.delete(key);
+    });
+    inFlightDoshaPosts.set(key, promise);
+    return promise;
   },
   getCachedReading: (
     profileId: string,

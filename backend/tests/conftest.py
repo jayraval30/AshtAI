@@ -21,6 +21,8 @@ from app.core.cache import _expiry_tracker, _memory_cache
 from app.core.rate_limit import _memory_counters
 from app.deps import get_db
 from app.main import app
+from app.services.geocoding import clear_geocoding_cache
+from app.services.place_service import clear_place_id_cache
 
 
 def _test_db_url() -> str:
@@ -92,6 +94,8 @@ async def clean_test_tables(request) -> AsyncGenerator[None, None]:
     _memory_counters.clear()
     _memory_cache.clear()
     _expiry_tracker.clear()
+    clear_geocoding_cache()
+    clear_place_id_cache()
     async with test_engine.begin() as conn:
         await conn.execute(
             text(
@@ -103,6 +107,8 @@ async def clean_test_tables(request) -> AsyncGenerator[None, None]:
     _memory_counters.clear()
     _memory_cache.clear()
     _expiry_tracker.clear()
+    clear_geocoding_cache()
+    clear_place_id_cache()
 
 
 @pytest_asyncio.fixture
